@@ -248,6 +248,8 @@ def cli():
         "new", help="Interactive project setup for Windows or a terminal"
     )
     commands.add_parser("brief", help="Compact project handoff and latest check gaps")
+    roadmap = commands.add_parser("roadmap", help="Check plan coverage or show a single milestone")
+    roadmap.add_argument("milestone", nargs="?", help="Milestone ID such as M25")
     commands.add_parser("tasks", help="List active assignments in the lead checkout")
     for action in ("claim", "release"):
         assignment = commands.add_parser(
@@ -382,6 +384,10 @@ def main():
                     config["engine"],
                     "| Run python studio.py doctor. See docs/Studio.md.",
                 )
+        elif args.command == "roadmap":
+            from . import roadmap
+
+            print(roadmap.parse(roadmap.plan_text(root)).view(args.milestone))
         elif args.command == "review":
             print(
                 "Plan revision:", review(root, args.engine), "| Profile:", args.engine

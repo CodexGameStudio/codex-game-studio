@@ -12,6 +12,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+from . import roadmap
 from .profiles import ENGINES, discover_tools, make_profile
 from .runner import ConfigError, load, require_production, validate, write_json
 
@@ -24,6 +25,7 @@ REQUIRED = (
     "studio/cli.py",
     "studio/desk.py",
     "studio/runner.py",
+    "studio/roadmap.py",
     "studio/profiles.py",
     "studio/setup.py",
     "studio/mcp_server.py",
@@ -185,6 +187,7 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False)
         config = {
             "name": dest.name,
             "phase": "questionnaire",
+            "roadmap_version": roadmap.VERSION,
             "engine": "undecided",
             "commands": {},
             "pipelines": {},
@@ -305,17 +308,20 @@ def configure(root, engine):
         if new["engine"] != current["engine"]:
             raise ConfigError("This changes the approved engine. Review a revised plan first.")
         new["revision"] = current["revision"]
+    if "roadmap_version" in current:
+        new["roadmap_version"] = current["roadmap_version"]
     new.update(workspace="project", phase="production")
     return _replace_profile(root, new)
 
 
-def _plan_revision(root, engine):
-    path = root / "docs/Plan.md"
-    if not path.is_file() or path.resolve() != path or path.stat().st_nlink != 1:
-        raise ConfigError("Prepare the proposed game plan in docs/Plan.md in this project.")
-    plan = path.read_text(encoding="utf-8-sig").strip()
+def _plan_revision(root, engine, config=None):
+    plan = roadmap.plan_text(root)
     if not plan or engine not in ENGINES:
         raise ConfigError("A nonempty plan and an explicit engine profile are required.")
+    if config is None:
+        config = load(root)
+    if "roadmap_version" in config:
+        roadmap.validate_plan(plan, config["roadmap_version"])
     # Bind the review to the proposal, target folder and engine, independent of line endings.
     payload = json.dumps([str(root), engine, plan]).encode("utf8")
     return hashlib.sha256(payload).hexdigest()[:12]
@@ -325,7 +331,7 @@ def review(root, engine):
     config = load(root)
     if config.get("phase") not in {"questionnaire", "review"} and not config.get("revision"):
         raise ConfigError("Only games using the new-game workflow can submit a plan.")
-    revision = _plan_revision(root, engine)
+    revision = _plan_revision(root, engine, config)
     config.update(phase="review", candidate=engine, revision=revision)
     write_json(root / "studio.json", config)
     return revision
@@ -336,7 +342,7 @@ def approve(root, revision):
     if config.get("phase") != "review" or config.get("revision") != revision:
         raise ConfigError("Present the current plan and obtain explicit approval for that revision.")
     engine = config.get("candidate")
-    if _plan_revision(root, engine) != revision:
+    if _plan_revision(root, engine, config) != revision:
         raise ConfigError("The plan changed. Run review again and request fresh approval.")
     if engine == config["engine"]:
         # A revised milestone or direction can keep existing custom test commands.
@@ -344,5 +350,7 @@ def approve(root, revision):
         new.pop("candidate", None)
     else:
         new = generated(engine, root)
+    if "roadmap_version" in config:
+        new["roadmap_version"] = config["roadmap_version"]
     new.update(workspace="project", phase="production", revision=revision)
     return _replace_profile(root, new)
