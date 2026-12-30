@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -266,7 +267,15 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False)
         and shutil.which("git")
         and not any((p / ".git").exists() for p in (dest, *dest.parents))
     ):
-        subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=dest, check=True)
+        hidden = (
+            subprocess.CREATE_NO_WINDOW
+            if os.name == "nt" and Path(sys.executable).stem.lower() == "pythonw"
+            else 0
+        )
+        subprocess.run(
+            ["git", "init", "--quiet", "-b", "main"],
+            cwd=dest, check=True, creationflags=hidden,
+        )
     return config
 
 

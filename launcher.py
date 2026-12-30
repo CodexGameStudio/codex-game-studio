@@ -2,11 +2,15 @@
 
 import json
 import os
+import secrets
 import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -96,300 +100,271 @@ def launch(uri):
         subprocess.run([opener, uri], check=True, timeout=10)
 
 
-def main():
+IDLE_SECONDS = 900
+REQUEST_LIMIT = 131_072
+STATIC_ROUTES = {
+    "/": ("site/setup.html", "text/html; charset=utf-8"),
+    "/site/setup.js": ("site/setup.js", "text/javascript; charset=utf-8"),
+    "/site/setup.css": ("site/setup.css", "text/css; charset=utf-8"),
+    "/site/controller.svg": ("site/controller.svg", "image/svg+xml"),
+    "/site/dusk.png": ("site/dusk.png", "image/png"),
+    "/site/options.js": ("site/options.js", "text/javascript; charset=utf-8"),
+}
+POLICY = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+    "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
+
+
+def pick_folder(title):
     try:
         import tkinter as tk
-        from tkinter import filedialog, messagebox, ttk
-
-    except ImportError:
-        sys.exit("Install Python with Tk, or use python studio.py new in a terminal.")
+        from tkinter import filedialog
+    except ImportError as error:
+        raise ConfigError(
+            "Install Python with Tk to use Browse. You can type the folder path."
+        ) from error
     try:
-        win = tk.Tk()
-    except tk.TclError as exc:
-        sys.exit(
-            f"Desktop window unavailable ({exc}). Use python studio.py new in a terminal."
-        )
-    win.title("Codex Game Studio")
-    win.configure(bg="#0b0f1f")
-    win.columnconfigure(0, weight=1)
-    win.rowconfigure(0, weight=1)
-    style = ttk.Style()
-    style.theme_use("clam")
-    dark, panel, mint, white = "#0b0f1f", "#1b233b", "#8de7d4", "#faf9f5"
-    style.configure(
-        "TButton", padding=(12, 9), background=panel, foreground=white, borderwidth=0
-    )
-    style.map("TButton", background=[("active", "#354364")])
-    style.configure(
-        "Start.TButton", background=mint, foreground=dark, font=("Segoe UI", 11, "bold")
-    )
-    style.map("Start.TButton", background=[("active", "#b5f9ea")])
-    style.configure("TCombobox", padding=6, arrowsize=16)
-    style.map(
-        "TCombobox",
-        fieldbackground=[("readonly", panel)],
-        foreground=[("readonly", white)],
-    )
-    # Scroll when OS font scaling exceeds available height.
-    canvas = tk.Canvas(win, bg=dark, highlightthickness=0)
-    canvas.grid(row=0, column=0, sticky="nsew")
-    bar = ttk.Scrollbar(win, command=canvas.yview)
-    bar.grid(row=0, column=1, sticky="ns")
-    canvas.configure(yscrollcommand=bar.set)
-    box = tk.Frame(canvas, bg=dark, padx=24, pady=16)
-    holder = canvas.create_window(0, 0, anchor="nw", window=box)
-    canvas.bind("<Configure>", lambda e: canvas.itemconfigure(holder, width=e.width))
-    box.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-    for j in range(2):
-        box.columnconfigure(j, weight=1, uniform="fields")
+        dialog = tk.Tk()
+        dialog.withdraw()
+        dialog.attributes("-topmost", True)
+        try:
+            return filedialog.askdirectory(title=title, parent=dialog, mustexist=True)
+        finally:
+            dialog.destroy()
+    except tk.TclError as error:
+        raise ConfigError(
+            "Folder picker unavailable. Type the folder path instead."
+        ) from error
 
-    def label(text, row, col=0, span=2, color=white, size=10):
-        w = tk.Label(
-            box,
-            text=text,
-            bg=dark,
-            fg=color,
-            font=("Segoe UI", size, "bold"),
-            justify="left",
-            anchor="w",
-            wraplength=650,
-        )
-        w.grid(row=row, column=col, columnspan=span, sticky="ew", padx=5, pady=(6, 3))
-        return w
 
-    state = {"game": None}
-    parent = tk.StringVar(value=str(Path.home()))
-    name = tk.StringVar()
-    fields = {k: tk.StringVar(value=v) for k, v in DEFAULTS.items()}
+class StudioSession:
+    def __init__(self):
+        self.game = None
 
-    def choices():
-        return {k: v.get() for k, v in fields.items()}
-
-    label("CODEX GAME STUDIO     /     1.3", 0, color=mint)
-    heading = label("Start a game", 1, span=1, size=20)
-
-    def entry(var, row, col):
-        w = tk.Entry(
-            box,
-            textvariable=var,
-            bg=panel,
-            fg=white,
-            insertbackground=white,
-            relief="flat",
-            font=("Segoe UI", 11),
-            readonlybackground=panel,
-        )
-        w.grid(row=row, column=col, sticky="ew", padx=5, ipady=6)
-        return w
-
-    label("Game folder name", 2, span=1)
-    label("Create inside", 2, 1, 1)
-    title = entry(name, 3, 0)
-    location = entry(parent, 3, 1)
-
-    def browse():
-        path = filedialog.askdirectory(title="Choose the parent folder", mustexist=True)
-        if path:
-            parent.set(path)
-
-    pick = ttk.Button(box, text="Browse…", command=browse)
-    pick.grid(row=4, column=1, sticky="e", padx=5, pady=4)
-    info = label("Your game idea", 5)
-    idea = tk.Text(
-        box,
-        height=3,
-        width=40,
-        wrap="word",
-        bg=panel,
-        fg=white,
-        insertbackground=mint,
-        font=("Segoe UI", 11),
-        padx=9,
-        pady=8,
-        relief="flat",
-    )
-    idea.grid(row=6, column=0, columnspan=2, sticky="ew", padx=5)
-    widgets = {}
-    for i, (key, options) in enumerate(OPTIONS.items()):
-        r = 7 + (i // 2) * 2
-        label(key, r, i % 2, 1)
-        w = ttk.Combobox(
-            box, values=list(options), state="readonly", textvariable=fields[key]
-        )
-        widgets[key] = w
-        w.grid(row=r + 1, column=i % 2, sticky="ew", padx=5)
-        w.bind("<MouseWheel>", lambda e: "break")
-
-    label("Model and speed stay in Codex.", 15, span=1, color=mint)
-
-    def defaults():
-        phase = load(state["game"]).get("phase") if state["game"] else "questionnaire"
-        for k, v in DEFAULTS.items():
-            if phase == "questionnaire" or k in EDITABLE:
-                fields[k].set(v)
-
-    ttk.Button(box, text="Restore defaults", command=defaults).grid(
-        row=15, column=1, sticky="ew", padx=5
-    )
-    note = label(
-        "Idea and preferences save locally. Review your draft in Codex before sending.",
-        16,
-        color="#bac2dc",
-    )
-    status = label("", 18, color=mint)
-
-    def draft():
-        game = state["game"]
-        phase = load(game).get("phase", "production") if game else "questionnaire"
-        text = prompt(choices(), idea.get("1.0", "end").strip(), phase)
-        if game and phase == "production" and not (game / "studio/desk.py").exists():
-            text = text.replace(
-                "current studio brief", "project notes in docs/Project.md"
-            )
-        return text
-
-    def copy():
-        win.clipboard_clear()
-        win.clipboard_append(draft())
-        status.config(text="Copied. Paste in a fresh Codex chat in your game folder.")
-
-    def refresh():
-        game = state["game"]
-        status.config(
-            text=brief(game)
-            if game
-            else "Your game folder will be created separately from this template."
-        )
-
-    def select(game):
+    def project(self, game):
         cfg = load(game)
         if cfg.get("workspace") != "project":
             raise ConfigError(
-                "Select the initialized game folder containing studio.json."
+                "Choose an existing studio game folder containing studio.json."
             )
-        saved = preferences(game)
-        if not saved and cfg.get("candidate"):
-            saved["Engine"] = next(
-                (k for k, v in PROFILES.items() if v == cfg["candidate"]),
-                "Help me choose",
+        phase = cfg.get("phase", "production")
+        stored_choices = preferences(game)
+        choices = {**DEFAULTS, **stored_choices}
+        if not stored_choices and (candidate := cfg.get("candidate")):
+            choices["Engine"] = next(
+                (label for label, engine in PROFILES.items() if engine == candidate),
+                choices["Engine"],
             )
-        if state["game"] != game:
+        idea = ""
+        if phase == "questionnaire":
             path = local(game, "launcher-idea.json")
-            saved_idea = ""
-            if cfg.get("phase") == "questionnaire" and path.is_file():
-                saved_idea = json.loads(path.read_text(encoding="utf8"))
-                if not isinstance(saved_idea, str):
+            if path.is_file():
+                idea = json.loads(path.read_text(encoding="utf8"))
+                if not isinstance(idea, str):
                     raise ConfigError("The saved game idea is not text.")
-            idea.delete("1.0", "end")
-            idea.insert("1.0", saved_idea)
-        state["game"] = game
-        heading.config(text="Your project")
-        name.set(game.name)
-        parent.set(str(game.parent))
-        for w in (title, location):
-            w.configure(state="readonly")
-        for k, v in fields.items():
-            v.set(saved.get(k, DEFAULTS[k]))
-        pick.config(text="Refresh status", command=protect(refresh))
-        start.config(text="Save & open Codex")
-        save.config(text="Save preferences")
-        for key, widget in widgets.items():
-            widget.configure(
-                state="readonly"
-                if cfg.get("phase") == "questionnaire" or key in EDITABLE
-                else "disabled"
+        message = prompt(choices, idea, phase)
+        if phase == "production" and not (game / "studio/desk.py").is_file():
+            message = message.replace(
+                "current studio brief", "project notes in docs/Project.md"
             )
-        if not (game / "studio/desk.py").exists() or "Every verification" not in (
-            game / "studio/desk.py"
-        ).read_text(encoding="utf8"):
-            note.config(
-                text="Older project. Playtest choices are prompt instructions only."
+        return {
+            "path": str(game),
+            "parent": str(game.parent),
+            "name": game.name,
+            "phase": phase,
+            "idea": idea,
+            "choices": choices,
+            "brief": brief(game),
+            "draft": message,
+            "chatTitle": f"{game.name} - Studio Director",
+        }
+
+    def save(self, fields):
+        choices = fields.get("choices")
+        if (
+            not isinstance(choices, dict)
+            or choices.keys() != OPTIONS.keys()
+            or any(
+                not isinstance(value, str) or value not in OPTIONS[key]
+                for key, value in choices.items()
             )
-        else:
-            note.config(
-                text="Reasoning and speed are guidance. Review your draft before sending."
+        ):
+            raise ConfigError("Choose one of the available values for each setting.")
+        idea = fields.get("idea", "")
+        open_chat = fields.get("openChat", False)
+        if not isinstance(idea, str) or not isinstance(open_chat, bool):
+            raise ConfigError(
+                "Enter a game idea as text and select whether to open Codex."
             )
-        if cfg.get("phase") != "questionnaire":
-            idea.grid_remove()
-            info.config(
-                text="You can request changes in chat. Existing approvals and engine settings stay in place."
-            )
-
-        else:
-            idea.grid()
-            info.config(text="Your game idea · saved locally in .studio")
-
-        refresh()
-
-    def choose():
-        path = filedialog.askdirectory(
-            title="Select an existing studio game", mustexist=True
-        )
-        if path:
-            select(Path(path).resolve())
-
-    def protect(fn):
-        def run():
-            try:
-                fn()
-            except (
-                OSError,
-                ValueError,
-                sqlite3.Error,
-                subprocess.SubprocessError,
-            ) as e:
-                messagebox.showerror(
-                    "Studio",
-                    str(e)
-                    + "\n\nIf Codex did not open, use Copy prompt and open the folder manually.",
-                )
-
-        return run
-
-    def commit(open_chat):
-        if state["game"] is None:
-            state["game"] = create(Path(parent.get()), name.get(), choices())
-        game = state["game"]
-        save_preferences(game, choices())
-        if load(game).get("phase") == "questionnaire":
-            write_json(
-                local(game, "launcher-idea.json"), idea.get("1.0", "end").strip()
-            )
-        select(game)
+        if self.game is None:
+            parent, name = fields.get("parent"), fields.get("name")
+            if not isinstance(parent, str) or not isinstance(name, str):
+                raise ConfigError("Enter a parent folder and game name.")
+            self.game = create(Path(parent).expanduser(), name, choices)
+        previous = self.project(self.game)
+        if previous["phase"] != "questionnaire":
+            for key in OPTIONS:
+                if key not in EDITABLE:
+                    choices[key] = previous["choices"][key]
+        save_preferences(self.game, choices)
+        if previous["phase"] == "questionnaire":
+            write_json(local(self.game, "launcher-idea.json"), idea.strip())
+        result = self.project(self.game)
         if open_chat:
-            launch(chat_link(game, draft()))
-            status.config(
-                text="Requested a new Codex chat. Check the folder, review your draft and press Send. If needed use Copy prompt."
-            )
+            try:
+                launch(chat_link(self.game, result["draft"]))
+            except (OSError, ValueError, subprocess.SubprocessError):
+                result["warning"] = (
+                    "Your project is saved. Codex could not open automatically. "
+                    "Use Copy prompt and open the folder in Codex."
+                )
+        return result
 
-    ttk.Button(box, text="Open project…", command=protect(choose)).grid(
-        row=1, column=1, sticky="e", padx=5
-    )
-    start = ttk.Button(
-        box,
-        text="Create & open Codex",
-        style="Start.TButton",
-        command=protect(lambda: commit(True)),
-    )
-    start.grid(row=17, column=0, sticky="ew", padx=5, pady=8)
-    actions = tk.Frame(box, bg=dark)
-    actions.grid(row=17, column=1, sticky="ew", padx=5)
-    save = ttk.Button(
-        actions, text="Create only", command=protect(lambda: commit(False))
-    )
-    save.pack(side="left", expand=True, fill="x")
-    ttk.Button(actions, text="Copy prompt", command=protect(copy)).pack(
-        side="right", padx=(8, 0)
-    )
-    refresh()
-    win.update_idletasks()
-    width = max(720, box.winfo_reqwidth() + 26)
-    win.geometry(
-        f"{min(width, win.winfo_screenwidth() - 40)}x{min(box.winfo_reqheight() + 20, win.winfo_screenheight() - 105)}"
-    )
-    title.focus_set()
-    win.mainloop()
+    def dispatch(self, fields):
+        action = fields.get("action")
+        if action == "hello":
+            return {"parent": str(Path.home()), "choices": DEFAULTS}
+        if action == "ping":
+            return {}
+        if action == "browse":
+            folder = pick_folder("Choose where to create your game folder")
+            return {"parent": folder} if folder else {}
+        if action == "open":
+            folder = pick_folder("Open an existing Codex Game Studio project")
+            if not folder:
+                return {}
+            game = Path(folder).resolve()
+            result = self.project(game)
+            self.game = game
+            return result
+        if action == "refresh":
+            return self.project(self.game) if self.game is not None else {}
+        if action == "save":
+            return self.save(fields)
+        raise ConfigError("Unknown studio action.")
+
+
+class StudioHandler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        # The launcher may process game ideas. Keep request data out of access logs.
+        return
+
+    def respond(self, status, body, mime="application/json; charset=utf-8"):
+        if isinstance(body, dict):
+            body = json.dumps(body).encode("utf8")
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", POLICY)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def check_host(self):
+        return self.headers.get_all("Host") == [self.server.host]
+
+    def do_GET(self):
+        if not self.check_host():
+            self.respond(403, {"error": "Open the launcher from its local address."})
+            return
+        route = STATIC_ROUTES.get(self.path)
+        if route is None:
+            self.respond(404, {"error": "Page unavailable."})
+            return
+        filename, mime = route
+        try:
+            body = (ROOT / filename).read_bytes()
+        except OSError:
+            self.respond(
+                404,
+                {"error": "Launcher files are missing. Extract the complete release."},
+            )
+            return
+        self.respond(200, body, mime)
+
+    def do_POST(self):
+        if self.path != "/api":
+            self.respond(404, {"error": "Page unavailable."})
+            return
+        raw_token = self.headers.get("X-Studio-Token", "").encode("utf8")
+        if (
+            not self.check_host()
+            or self.headers.get_all("Origin") != [self.server.origin]
+            or not secrets.compare_digest(raw_token, self.server.token.encode("ascii"))
+        ):
+            self.respond(403, {"error": "Reopen Studio Launcher to reconnect."})
+            return
+        if self.headers.get_content_type() != "application/json":
+            self.respond(415, {"error": "Send a JSON request."})
+            return
+        try:
+            length = int(self.headers["Content-Length"])
+        except (ValueError, TypeError):
+            length = -1
+        if not 1 <= length <= REQUEST_LIMIT:
+            self.respond(413, {"error": "The request is empty or too large."})
+            return
+        self.server.last_active = time.monotonic()
+        try:
+            fields = json.loads(self.rfile.read(length))
+            if not isinstance(fields, dict):
+                raise ConfigError("Send a JSON object.")
+            response = self.server.session.dispatch(fields)
+        except (json.JSONDecodeError, UnicodeError):
+            self.respond(
+                400, {"error": "The project or request contains invalid text."}
+            )
+        except (
+            OSError,
+            ValueError,
+            TypeError,
+            sqlite3.Error,
+            subprocess.SubprocessError,
+        ) as error:
+            self.respond(400, {"error": str(error)})
+        else:
+            self.respond(200, response)
+        finally:
+            self.server.last_active = time.monotonic()
+
+
+class StudioServer(HTTPServer):
+    timeout = 1
+
+    def __init__(self):
+        super().__init__(("127.0.0.1", 0), StudioHandler)
+        self.host = f"127.0.0.1:{self.server_port}"
+        self.origin = f"http://{self.host}"
+        self.token = secrets.token_urlsafe(32)
+        self.last_active = time.monotonic()
+        self.session = StudioSession()
+
+    def get_request(self):
+        connection, address = super().get_request()
+        connection.settimeout(3)
+        return connection, address
+
+    def handle_error(self, *args):
+        # Follow normal client-disconnect behavior without a traceback.
+        return
+
+
+def main():
+    with StudioServer() as server:
+        url = f"{server.origin}/#{server.token}"
+        if not webbrowser.open(url, new=2):
+            raise ConfigError("Could not open your default browser.")
+        while time.monotonic() - server.last_active < IDLE_SECONDS:
+            server.handle_request()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
+    except (ConfigError, OSError) as error:
+        sys.exit(str(error))
