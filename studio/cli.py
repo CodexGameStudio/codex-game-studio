@@ -33,11 +33,18 @@ def tools(root):
     local = root / ".studio/local.json"
     if local.is_file():
         data = json.loads(local.read_text(encoding="utf-8-sig"))
-        allowed = {"STUDIO_UNITY_EDITOR", "STUDIO_UNREAL_EDITOR", "STUDIO_BLENDER", "STUDIO_GODOT"}
+        allowed = {
+            "STUDIO_UNITY_EDITOR",
+            "STUDIO_UNREAL_EDITOR",
+            "STUDIO_BLENDER",
+            "STUDIO_GODOT",
+        }
         if not isinstance(data, dict) or any(
             k not in allowed or not isinstance(v, str) for k, v in data.items()
         ):
-            raise ConfigError("Use a map of STUDIO_* engine paths in .studio/local.json.")
+            raise ConfigError(
+                "Use a map of STUDIO_* engine paths in .studio/local.json."
+            )
         found.update(data)
     return found
 
@@ -49,19 +56,34 @@ def mcp_settings(root):
 def health(root, local):
     cfg = load(root)
     print(f"{cfg['name']}  |  {cfg['engine']}  |  {root}")
-    print("Workspace:", cfg.get("workspace", "project"), "| Phase:", cfg.get("phase", "production"))
+    print(
+        "Workspace:",
+        cfg.get("workspace", "project"),
+        "| Phase:",
+        cfg.get("phase", "production"),
+    )
     planning = cfg.get("phase") in {"questionnaire", "review"}
     if planning:
-        print("Production paused. Use $new-game in this folder. No game files required yet.")
+        print(
+            "Production paused. Use $new-game in this folder. No game files required yet."
+        )
         if cfg.get("candidate"):
             print("Proposed engine profile:", cfg["candidate"])
         if cfg.get("revision"):
             print("Awaiting user approval of docs/Plan.md revision", cfg["revision"])
     print("Python", sys.version.split()[0], " |  Git", shutil.which("git") or "missing")
     for key in sorted(
-        set(local) | {"STUDIO_GODOT", "STUDIO_UNREAL_EDITOR", "STUDIO_UNITY_EDITOR", "STUDIO_BLENDER"}
+        set(local)
+        | {
+            "STUDIO_GODOT",
+            "STUDIO_UNREAL_EDITOR",
+            "STUDIO_UNITY_EDITOR",
+            "STUDIO_BLENDER",
+        }
     ):
-        print(key, "=", os.environ.get(key) or local.get(key) or "not detected (optional)")
+        print(
+            key, "=", os.environ.get(key) or local.get(key) or "not detected (optional)"
+        )
     missing = 0
     for name, spec in cfg["commands"].items():
         try:
@@ -86,7 +108,9 @@ def health(root, local):
     roles = []
     for path in sorted((root / ".codex/agents").glob("*.toml")):
         role = tomllib.loads(path.read_text(encoding="utf-8-sig"))
-        if not all(role.get(key) for key in ("name", "description", "developer_instructions")):
+        if not all(
+            role.get(key) for key in ("name", "description", "developer_instructions")
+        ):
             raise ConfigError(f"Invalid agent file: {path}")
         roles.append(role["name"])
     skills = sorted(p.parent.name for p in (root / ".agents/skills").glob("*/SKILL.md"))
@@ -97,13 +121,18 @@ def health(root, local):
         ", ".join(k for k, v in mcp_settings(root).items() if v.get("enabled", True)),
     )
     if not planning:
-        print("Preflight checks command paths only. Run python studio.py verify to test.")
+        print(
+            "Preflight checks command paths only. Run python studio.py verify to test."
+        )
     return 2 if missing else 0
 
 
 def probe(root):
     """Exercise read-only studio MCP tools over a fresh stdio session."""
-    expected = {"game_studio": "studio/mcp_server.py", "studio_assets": "studio/asset_mcp.py"}
+    expected = {
+        "game_studio": "studio/mcp_server.py",
+        "studio_assets": "studio/asset_mcp.py",
+    }
     for name, script in expected.items():
 
         def req(method, params, index=None):
@@ -143,7 +172,8 @@ def probe(root):
             check=True,
         )
         replies = {
-            x.get("id"): x.get("result", {}) for x in map(json.loads, result.stdout.splitlines())
+            x.get("id"): x.get("result", {})
+            for x in map(json.loads, result.stdout.splitlines())
         }
         names = {t["name"] for t in replies.get(2, {}).get("tools", [])}
         needed = set(mcp_settings(root)[name].get("enabled_tools", []))
@@ -153,7 +183,8 @@ def probe(root):
             or (
                 name == "game_studio"
                 and any(
-                    not replies.get(i, {}).get("content") or replies[i].get("isError") for i in (3, 4)
+                    not replies.get(i, {}).get("content") or replies[i].get("isError")
+                    for i in (3, 4)
                 )
             )
         ):
@@ -179,46 +210,83 @@ def worktree(root, slug):
     if destination.exists():
         raise ConfigError("This worktree path already exists.")
     git("worktree", "add", "-b", "studio/" + slug, str(destination), "HEAD")
-    print(f"Created {destination} from committed HEAD. Existing uncommitted edits stay here.")
+    print(
+        f"Created {destination} from committed HEAD. Existing uncommitted edits stay here."
+    )
     print(
         "Run tests in that worktree, then integrate in the lead checkout. Use separate editor instances."
     )
 
 
 def cli():
-    parser = argparse.ArgumentParser(description="Codex game studio • run from the project root.")
+    parser = argparse.ArgumentParser(
+        description="Codex game studio • run from the project root."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
-    for key, help_text in (
-        ("doctor", "Inspect installed tools and required paths"),
-        ("verify", "Run the configured verification pipeline"),
-        ("latest", "Show the most recent local result"),
-    ):
-        commands.add_parser(key, help=help_text)
-    commands.add_parser("run", help="Run a named command or pipeline").add_argument("name")
+    commands.add_parser("doctor", help="Inspect installed tools and required paths")
+    verify = commands.add_parser(
+        "verify", help="Run the configured verification pipeline"
+    )
+    verify.add_argument(
+        "--require-playtest",
+        action="store_true",
+        help="Require a playtest step with declared evidence in the verification pipeline",
+    )
+    latest = commands.add_parser("latest", help="Show the most recent local result")
+    latest.add_argument(
+        "--short",
+        action="store_true",
+        help="Summarize steps, failures and evidence gaps",
+    )
+    commands.add_parser("run", help="Run a named command or pipeline").add_argument(
+        "name"
+    )
     commands.add_parser(
         "worktree", help="Create an isolated branch and checkout from HEAD"
     ).add_argument("slug")
-    commands.add_parser("new", help="Interactive project setup for Windows or a terminal")
-    init = commands.add_parser("init", help="Copy the workflow into a different game project")
+    commands.add_parser(
+        "new", help="Interactive project setup for Windows or a terminal"
+    )
+    commands.add_parser("brief", help="Compact project handoff and latest check gaps")
+    commands.add_parser("tasks", help="List active assignments in the lead checkout")
+    for action in ("claim", "release"):
+        assignment = commands.add_parser(
+            action, help=f"{action.title()} a task in the lead checkout"
+        )
+        assignment.add_argument("task")
+        assignment.add_argument("owner")
+    init = commands.add_parser(
+        "init", help="Copy the workflow into a different game project"
+    )
     init.add_argument("path", type=Path)
     init.add_argument("--engine", choices=(*ENGINES, "auto", "demo"), default="auto")
     init.add_argument(
-        "--new-game", action="store_true", help="Start planning even with reference files present"
+        "--new-game",
+        action="store_true",
+        help="Start planning even with reference files present",
     )
     init.add_argument(
-        "--merge-instructions", action="store_true", help="Append to an existing AGENTS.md only"
+        "--merge-instructions",
+        action="store_true",
+        help="Append to an existing AGENTS.md only",
     )
-    init.add_argument("--no-git", action="store_true", help="Skip initializing a new Git repository")
+    init.add_argument(
+        "--no-git", action="store_true", help="Skip initializing a new Git repository"
+    )
     setup = commands.add_parser(
         "configure", help="Back up studio.json then regenerate the engine profile"
     )
     setup.add_argument("--engine", choices=(*ENGINES, "auto"), default="auto")
-    plan = commands.add_parser("review", help="Submit docs/Plan.md for the user's review")
+    plan = commands.add_parser(
+        "review", help="Submit docs/Plan.md for the user's review"
+    )
     plan.add_argument("--engine", choices=ENGINES, required=True)
     consent = commands.add_parser(
         "approve", help="Record the user's explicit approval of a presented plan"
     )
-    consent.add_argument("revision", help="Exact revision shown to and approved by the user")
+    consent.add_argument(
+        "revision", help="Exact revision shown to and approved by the user"
+    )
     mcp = commands.add_parser("mcp", help="Manage this project's optional MCP servers")
     mcp.add_argument("action", choices=("list", "enable", "disable", "test"))
     mcp.add_argument("server", choices=MCP_NAMES, nargs="?")
@@ -230,14 +298,37 @@ def main():
     args = cli().parse_args()
     root = ROOT
     try:
+        if args.command in ("brief", "tasks", "claim", "release"):
+            import sqlite3
+
+            from . import desk
+
+            try:
+                if args.command == "brief":
+                    print(desk.brief(root))
+                elif args.command == "tasks":
+                    for key, owner in desk.claims(root):
+                        print(key, owner)
+                else:
+                    desk.task(root, args.command, args.task, args.owner)
+                    print(args.command, args.task, args.owner)
+            except sqlite3.Error as error:
+                raise ConfigError(
+                    f"Could not access local task board: {error}"
+                ) from error
+            return 0
         if args.command == "new":
             if load(root).get("workspace") != "template":
-                raise ConfigError("Already initialized. Open this folder in Codex and use $new-game.")
+                raise ConfigError(
+                    "Already initialized. Open this folder in Codex and use $new-game."
+                )
             print(
                 "New studio project\nAn empty folder starts a questionnaire. Choose the engine in Codex."
             )
             dest = (
-                input("Destination folder outside this template (blank to cancel): ").strip().strip('"')
+                input("Destination folder outside this template (blank to cancel): ")
+                .strip()
+                .strip('"')
             )
             if not dest:
                 return 0
@@ -257,7 +348,9 @@ def main():
                 args.new_game = mode == "new"
                 if not args.new_game:
                     args.engine = (
-                        input("Engine [auto / unreal / unity / godot / blender / web / custom]: ")
+                        input(
+                            "Engine [auto / unreal / unity / godot / blender / web / custom]: "
+                        )
                         .strip()
                         .lower()
                         or "auto"
@@ -268,12 +361,21 @@ def main():
         if args.command == "init":
             target = args.path.resolve()
             config = init_project(
-                root, target, args.engine, args.merge_instructions, not args.no_git, args.new_game
+                root,
+                target,
+                args.engine,
+                args.merge_instructions,
+                not args.no_git,
+                args.new_game,
             )
             print("Open this project in Codex:", target)
             if config.get("phase") == "questionnaire":
-                print("Start a fresh chat with $new-game and paste your concept. See START HERE.md.")
-                print("Your approval is required before production. No engine has been selected.")
+                print(
+                    "Start a fresh chat with $new-game and paste your concept. See START HERE.md."
+                )
+                print(
+                    "Your approval is required before production. No engine has been selected."
+                )
             else:
                 print(
                     "Engine:",
@@ -281,10 +383,17 @@ def main():
                     "| Run python studio.py doctor. See docs/Studio.md.",
                 )
         elif args.command == "review":
-            print("Plan revision:", review(root, args.engine), "| Profile:", args.engine)
-            print("Present docs/Plan.md and wait for explicit user approval. Production is paused.")
+            print(
+                "Plan revision:", review(root, args.engine), "| Profile:", args.engine
+            )
+            print(
+                "Present docs/Plan.md and wait for explicit user approval. Production is paused."
+            )
         elif args.command == "approve":
-            print("Approved plan recorded. Profile:", approve(root, args.revision)["engine"])
+            print(
+                "Approved plan recorded. Profile:",
+                approve(root, args.revision)["engine"],
+            )
             print(
                 "Continue with $engine-setup in this folder. Engine files and tests still need setup."
             )
@@ -306,17 +415,41 @@ def main():
                 return probe(root)
             else:
                 if not args.server:
-                    raise ConfigError("Specify the server name. Run python studio.py mcp list.")
+                    raise ConfigError(
+                        "Specify the server name. Run python studio.py mcp list."
+                    )
                 change_server(root, args.server, args.action == "enable", args.port)
-                print("Project updated. Start a new Codex chat in this project to reload tools.")
+                print(
+                    "Project updated. Start a new Codex chat in this project to reload tools."
+                )
         elif args.command == "latest":
             path = root / ".studio/latest.json"
             if not path.is_file():
-                raise ConfigError("No completed check yet. Run python studio.py verify.")
-            print(path.read_text(encoding="utf8"))
+                raise ConfigError(
+                    "No completed check yet. Run python studio.py verify."
+                )
+            if args.short:
+                from .desk import report_summary
+
+                print("\n".join(report_summary(root)))
+            else:
+                print(path.read_text(encoding="utf8"))
         else:
             cfg = load(root)
-            return run(root, cfg, "verify" if args.command == "verify" else args.name, tools(root))
+            if args.command == "verify" and args.require_playtest:
+                require_production(cfg)
+                if "playtest" not in cfg.get("pipelines", {}).get(
+                    "verify", []
+                ) or not cfg["commands"].get("playtest", {}).get("evidence"):
+                    raise ConfigError(
+                        "Add a playtest step with required evidence to verify. See docs/Runner.md."
+                    )
+            return run(
+                root,
+                cfg,
+                "verify" if args.command == "verify" else args.name,
+                tools(root),
+            )
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         print("Studio:", e, file=sys.stderr)
         return 2

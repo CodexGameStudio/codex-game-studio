@@ -4,7 +4,7 @@
 
 # Codex Game Studio
 
-**Make a game in plain English. You direct the design. Codex handles the code.**
+**Describe your game. Open a ready-to-review Codex chat. Keep control of the build.**
 
 [**Get the template**](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) · [**Build a prompt**](https://codexgamestudio.github.io/#start) · [**Play the demos**](https://codexgamestudio.github.io/arcade/) · [**Read the guide**](START%20HERE.md)
 
@@ -16,6 +16,25 @@
 Start with a single idea. Codex interviews you about the player, rules, look, sound and engine, suggests features you may have missed, and presents a roadmap. Choose what to keep, change or delegate. **Production starts after you approve the plan.**
 
 This independent community template runs on your computer. You can direct a game without writing code yourself. You’ll still need to make choices, approve tool access, install any required editor and play the results.
+
+## Start with the launcher
+
+1. [Download the ZIP](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) and extract it. You need Codex and Python 3.11+ with Tk.
+2. On Windows double-click **Studio Launcher.cmd**. On macOS or Linux run `python3 launcher.py` in the extracted template. Name the game folder and describe your idea.
+3. Choose **Create & open Codex**. Check the project, review the draft and press **Send**. If the desktop link is unavailable, use **Copy prompt** and open the game folder manually. [Setup and alternatives](START%20HERE.md)
+
+Keep the defaults or choose your interview style, engine, team, first goal and report detail. **Quick** asks for up to three decisions. **Let AI cook** requests a proposal immediately. You approve the plan before production.
+
+## What the studio adds to a regular chat
+
+| Problem | What the toolkit does |
+| --- | --- |
+| Rebuilding the setup for every game | Creates an isolated project with skills, specialist definitions and a draft first message. Leaves model and reasoning choices to you. |
+| Losing track of parallel work | Records task names and owners in the lead checkout. Rejects a second claim on the same name. |
+| Reading long reports repeatedly | Shows the latest results, gaps and outstanding assignments in a short handoff. Full evidence stays local. |
+| A build passed, but did anyone play? | Strict verification requires a playtest step and nonempty evidence. You still review what the test proves. |
+
+[See the checks and token measurement](docs/Launcher.md) · [Customize a prompt online](https://codexgamestudio.github.io/#start)
 
 ## [Play the showcase](https://codexgamestudio.github.io/arcade/)
 
@@ -34,35 +53,7 @@ We made these two browser games deliberately small so you can try each core mech
 
 ## Already have a project?
 
-[Preview the interview update](docs/Studio.md#update-an-existing-project) from a freshly downloaded template. Keep your game, answers and approval state. No need to start over.
-
-## Start a new game
-
-You can say **“Let AI cook”** at any point. Codex will recommend answers for the remaining decisions and show them separately from your choices. By question 10 you can hand over the rest, continue in rounds of up to three, or pause. You still approve the plan before production.
-
-You need [Codex](https://openai.com/codex/) with local project access and [Python 3.11 or later](https://www.python.org/downloads/) on your PATH. Git is useful for parallel work. You can choose an engine during the interview.
-
-1. [Download the ZIP](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) and extract it. Keep the template for future games.
-2. **Windows** — Double-click `New Project.cmd` and enter a new folder outside the template, such as `C:\Games\MyGame`. **macOS or Linux** — In the extracted folder run `python3 studio.py init "$HOME/Games/MyGame"`.
-3. Open **the new game folder** in Codex. Review its instructions and configuration before trusting it. Paste the following into a fresh chat. Replace the game idea with your own.
-
-```text
-$new-game
-
-I want a cozy sailing game where I guide lost boats home
-by lighting beacons on foggy islands.
-
-Ask about graphics, engine and architecture early. By question 10,
-let me delegate the rest, continue or pause. Suggest features that
-would make this a complete game. Let me choose the engine,
-art direction and team. Show me the roadmap and first playable
-milestone. Wait for my approval before building.
-```
-
-4. Review the plan and decide what to build first. In this example you might choose how fog affects navigation, whether boats follow your light and what happens if you miss a rescue. Ask for revisions or say “I approve this plan. Start the first milestone.”
-5. Try the build. Ask for a change, a regression test and a fresh playthrough. To resume planning later, open the same project and say `$new-game Resume my interview.`
-
-The template keeps your game separate from the browser demo. An existing game can [adopt the workflow](docs/Studio.md#adopt-an-existing-game) without starting over.
+Choose **Open project** in the extracted launcher to resume an initialized project. Opening it does not replace its scripts. [Preview the interview update](docs/Studio.md#update-an-existing-project) for older 1.0 projects. For a game without studio tools, [adopt the workflow](docs/Studio.md#adopt-an-existing-game).
 
 ## What you get
 

@@ -1,4 +1,4 @@
-"""Preview or apply the 1.1.0 interview update from a trusted template."""
+"""Preview or apply the 1.1.0 interview update and current guides from a trusted template."""
 import argparse
 import hashlib
 import json
@@ -22,7 +22,8 @@ RELEASES = {
     "START HERE.md": {
         "1.0.0": "1f59a63a8a111841ae7632d8f185fdf233756bff25ba8cca3405817c200d9188",
         "1.0.1": "902f8ff6b2661b07c99ab23ed43a6869947b06a679728f198270cdbe4d9ac8a9",
-        "1.1.0": "8fa116561df6db8664a494a3084b5fa995eb9ac736f727486d0693ec00ca11f7"
+        "1.1.0": "8fa116561df6db8664a494a3084b5fa995eb9ac736f727486d0693ec00ca11f7",
+        "1.2.0": "ea6077149646c297a22be62bdef7925dd51876d41a2167b4fa0c51442ac67f5e"
     }
 }
 
@@ -63,14 +64,14 @@ def update(root, apply=False):
     if not isinstance(config, dict) or config.get("workspace") != "project":
         raise ValueError("Choose an initialized game project, not the template.")
     pending = {}
-    print("Interview update 1.1.0 |", root)
+    print("Interview and guides 1.2.0 |", root)
     for rel, versions in RELEASES.items():
         path = safe_path(root, rel)
         if rel == "START HERE.md" and not path.exists():
             continue
         old = path.read_bytes()
         new = (ROOT / rel).read_bytes()
-        if digest(new) != versions["1.1.0"]:
+        if digest(new) != versions.get("1.2.0",versions["1.1.0"]):
             raise ValueError(f"Unexpected template file: {rel}. Extract a fresh release.")
         if digest(old) == digest(new):
             continue
@@ -86,7 +87,7 @@ def update(root, apply=False):
         return
     folder = safe_path(root, ".studio/backups")
     folder.mkdir(parents=True, exist_ok=True)
-    backup = Path(tempfile.mkdtemp(prefix="interview-1.1.0-", dir=folder))
+    backup = Path(tempfile.mkdtemp(prefix="interview-1.2.0-", dir=folder))
     print("Backup:", backup)
     for rel, (old, _) in pending.items():
         target = backup / rel

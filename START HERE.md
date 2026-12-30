@@ -4,7 +4,15 @@ Play the Driftlight example in your browser with the arrow keys, WASD or touch c
 
 To build your own game, you'll need Codex with access to a local project and Python 3.11 or later on your PATH. Install a game engine after choosing one for your game. Git is useful for saving versions and running parallel work.
 
-## Create a project
+## Easiest start
+
+From the extracted template, open **Studio Launcher.cmd** on Windows or run `python3 launcher.py` on macOS or Linux. This window needs Python with Tk. Pick a parent folder outside the template, enter a new folder name and type your idea. **Create & open Codex** creates your project and requests a new desktop chat. Check the folder and trust settings, then press **Send** to start planning. If you already used the launcher, skip the manual setup below.
+
+For **Open project**, choose a trusted, initialized game folder. Select **Refresh status** to see its current phase. Your saved idea and preferences stay in the local `.studio` folder. Choosing a team proposes staffing for review. It never grants permissions.
+
+If the desktop link does not work, select **Copy prompt** and open that game folder in Codex. If Tk is unavailable, use the manual path below.
+
+## Manual setup
 
 1. Extract a copy of the template and keep it handy for future games.
 2. On Windows, double-click `New Project.cmd` in the template and enter a new game folder. On macOS or Linux, open a terminal in the extracted template and run `python3 studio.py init "$HOME/Games/MyGame"`. Pick a folder outside the template.

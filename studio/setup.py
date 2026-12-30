@@ -21,6 +21,7 @@ REQUIRED = (
     "studio.json",
     ".codex/config.toml",
     "studio/cli.py",
+    "studio/desk.py",
     "studio/runner.py",
     "studio/profiles.py",
     "studio/setup.py",

@@ -4,6 +4,8 @@ Blank games start with no commands. During questionnaire and review, the runner 
 
 From your game's folder, use Python 3.11 or later. Use `python3` if that is the name on your PATH. Run `python studio.py doctor` to inspect the profile and prerequisites. Use `python studio.py run check` while iterating, `python studio.py run playtest` for the player journey and `python studio.py verify` for the configured pipeline. `Verify.cmd` is the Windows double-click shortcut. `python studio.py latest` shows the most recent report. The scripts run locally without a Codex model call.
 
+Use `python studio.py verify --require-playtest` to require a playtest step with declared evidence. Use `python studio.py latest --short` to summarize status and gaps. Check [Launcher and handoffs](https://github.com/CodexGameStudio/codex-game-studio/blob/main/docs/Launcher.md) for details.
+
 ## Any engine with an executable or script
 
 Edit `studio.json` to run the project's own commands. For example, this custom profile calls two scripts owned by the game. Supply real checks in those files, or replace the arguments with the game's existing runner.
