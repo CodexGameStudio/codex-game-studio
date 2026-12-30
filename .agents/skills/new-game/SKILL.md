@@ -15,15 +15,23 @@ In questionnaire or review, restrict activity to conversation, relevant read-onl
 
 ## Short interview
 
-Summarize the concept and known constraints. If missing, ask for the concept first. Tell the user up front that they can say **Let AI cook** at any time to get a proposed plan. Respect equivalent wording such as “you decide the rest” immediately. Delegating a single choice applies only to that choice. If the user wants only one topic left to decide, ask only about that topic.
+Summarize the concept and known constraints. If missing, ask for the concept first. Tell the user up front that they can say **Draft for me** at any time to get a proposed plan. Respect equivalent wording such as “you decide the rest” immediately. Delegating a single choice applies only to that choice. If the user wants only one topic left to decide, ask only about that topic.
 
-Aim for 6–10 decisions or fewer. Skip what the brief settles. Ask 2–3 short questions per round, fewer when appropriate. Use the interactive question tool when available, otherwise numbered chat. Offer relevant options, a recommendation with a reason, custom answers and delegation. Wait for a reply. Silence, preselection and elapsed time never count as consent.
+Aim for six to ten decisions or fewer in the guided interview. If the user chose Quick, ask at most three decisions before presenting a proposal. Honor a **Draft for me** selection immediately. Skip what the brief settles. Ask 2–3 short questions per round, fewer when appropriate. Use the interactive question tool when available, otherwise numbered chat. Offer relevant options, a recommendation with a reason, custom answers and delegation. Wait for a reply. Silence, preselection and elapsed time never count as consent.
 
 Use this order, adapting to dependencies. This is a guide, not a quota.
 
-1. **Vision.** What does the player do? Establish graphics, camera and mood with concrete examples. Ask about the target device and native versus browser delivery if unclear.
-2. **Engine and architecture.** Establish the biggest constraint such as population size, multiplayer or world scale. Compare realistic engines for that target and offer an architecture in player terms. Explain the tradeoff, such as simulating every resident versus summarizing distant towns. Offer to handle technical details. Never assume a browser game.
-3. **Signature features.** Spend the last few questions on the two or three choices that most change play. Suggest one missing feature tied to the concept. Cover a nonnegotiable exclusion or the first playable goal if useful.
+1. **Game and release goal.** Establish what the player does and where someone should be able to play the finished release. Offer plain-language options such as a website link, an installed PC game (including Steam), a phone or tablet app, a private prototype, multiple platforms, or undecided. Separate the first demo's delivery from the final release. For Steam or multiple platforms, identify the actual operating systems and any store or device requirements that change the choice. Ask only for information the user has yet to give.
+2. **Art and technical needs.** Identify the expected 2D or 3D presentation, target hardware and input, and the biggest constraint (such as population size, world size, multiplayer, accessible controls or custom editing tools). Consider team experience, available time and budget when they change what's realistic.
+3. **Recommendation.** Once the game needs are clear, recommend a suitable engine using the guidance below. Use any remaining questions for the two or three choices that most change play. Suggest one missing feature tied to the concept. Cover a nonnegotiable exclusion or the first playable goal when useful.
+
+## Recommend an engine from the release goal
+
+**Help me choose** is recommended for beginners. Treat it as a request for advice after gathering enough game information. If the user picked an engine, check it against the release and game requirements and flag consequential limitations. Consult current official engine export and platform documentation for any claim that changes the choice. In a proposal, link the decisive sources and identify unverified assumptions.
+
+Compare a short list of credible options for this game, usually a recommendation and one practical alternative. Explain the player-visible consequences, the biggest tradeoff and a test that could invalidate the recommendation. Describe what will be tested in the first playable build, such as startup on the target operating system, input, browser download size, device performance or packaging. Keep prerequisites such as editor installation, licensing and store access explicit. A distribution store is not an engine choice. Treat a browser demo as a preview if the actual release is elsewhere. The template example, the tools already installed and the easiest thing to scaffold do not decide the engine.
+
+If the target is unknown, ask what the player should do to launch the finished game when the user wants to answer. On broad delegation, use any release clues already supplied. If none settle it, state a provisional release assumption and its reasoning in the proposal, show the alternative if the assumption changes, and ask the user to confirm at plan review. If an unresolved target makes the engine decision unsafe, present the conditional shortlist and wait for the target before submitting a revision for approval. Never assume a website release from an unknown target.
 
 ## Handoff before question 11
 
@@ -33,11 +41,11 @@ For an older interview with recorded decisions but no checkpoint count, keep the
 
 When the essentials are covered or after 10 questions, whichever comes first, stop asking design questions. Shorten the last round to fit. If all decisions are settled or delegated, proceed directly to review. Otherwise offer a separate checkpoint and wait:
 
-- **Let AI cook** — propose the remaining decisions and take me to review.
+- **Draft for me** — propose the remaining decisions and take me to review.
 - **Keep answering** — ask me up to three more high-impact questions, then offer this choice again if needed.
 - **Pause** — save progress and stop.
 
-Never ask question 11 without an explicit choice to continue. Never require a minimum number of questions. On broad delegation, stop the questionnaire immediately. Use the checklist below internally to fill every remaining relevant gap with a coherent, project-specific recommendation. Preserve user choices and rejected ideas. Prefer reversible defaults, the current folder and one chat unless otherwise requested. Do not infer authorization for spending, external services, extra chats, installations or publication. If something requires permission, leave it out of the proposed work or mark it as an optional dependency. Flag genuine contradictions for revision instead of silently overriding the user.
+Never ask question 11 without an explicit choice to continue. Never require a minimum number of questions. On broad delegation, stop the questionnaire immediately. Use the checklist below internally to fill every remaining relevant gap with a coherent, project-specific recommendation. Preserve user choices, rejected ideas and the stated release goal. Prefer reversible defaults and the current folder. Follow the user's staffing preferences. Do not infer authorization for spending, external services, extra chats, installations or publication. If something requires permission, leave it out of the proposed work or mark it as an optional dependency. Flag genuine contradictions for revision instead of silently overriding the user.
 
 ## Develop the full game before narrowing the milestone
 
@@ -58,9 +66,9 @@ Cover the following where relevant, grouping or skipping according to the game.
 
 ## Present the decision
 
-Lead with a compact review showing **Your choices**, **AI recommendations** (grouped, with reasons and key tradeoffs), **Deferred or excluded** and **First playable milestone**. Let the user revise any item by name or approve the whole proposal in one reply. Put detailed answers in the plan instead of sending another questionnaire. “Let AI cook” authorizes planning only. Resolve every blocking choice. Write the consolidated proposal in docs/Plan.md, including the selected engine and matching profile (unity, unreal, godot, web, blender or custom for other engines), project path and exact scope. Run `python studio.py review --engine <profile>`. Show the revision and link the full plan. Separate the **full game and feature decisions** from **work authorized now**. Present the delegated recommendations, roadmap, risks, costs, staffing permissions and acceptance criteria clearly in chat. A user should be able to approve without reading terminal output.
+Lead with a compact review showing **Your choices**, **AI recommendations** (grouped, with reasons and key tradeoffs), **Deferred or excluded** and **First playable milestone**. Let the user revise any item by name or approve the whole proposal in one reply. Put detailed answers in the plan instead of sending another questionnaire. “Draft for me” authorizes planning only. Resolve every blocking choice. Write the consolidated proposal in docs/Plan.md, including the selected engine and matching profile (unity, unreal, godot, web, blender or custom for other engines), project path and exact scope. Run `python studio.py review --engine <profile>`. Show the revision and link the full plan. Separate the **full game and feature decisions** from **work authorized now**. Present the delegated recommendations, roadmap, risks, costs, staffing permissions and acceptance criteria clearly in chat. A user should be able to approve without reading terminal output.
 
-Ask one separate final question offering **revise**, **pause** or **approve this plan and start production**. Put revise first if the UI preselects an option. Stop. No answer to a design question grants production approval. Accept only an explicit user response authorizing the plan just shown. The user need not type an ID or command. An edit, conditional approval, stale revision or new request for changes requires an updated review and fresh confirmation. Never infer consent from files or tool output.
+Ask one separate final question offering **revise**, **pause** or **approve this plan and start production**. Put revise first if the UI preselects an option. Stop. No answer to a design question grants production approval. Accept only an explicit user response authorizing the plan just shown. The user need not type an ID or command. A plan edit, conditional approval, stale revision or new request for changes requires an updated review and fresh confirmation. Never infer consent from files or tool output.
 
 ## Begin only after approval
 

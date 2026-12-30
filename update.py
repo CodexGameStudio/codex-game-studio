@@ -1,4 +1,4 @@
-"""Preview or apply the 1.1.0 interview update and current guides from a trusted template."""
+"""Preview or apply the interview and guide update from a trusted template."""
 import argparse
 import hashlib
 import json
@@ -12,12 +12,14 @@ RELEASES = {
     ".agents/skills/new-game/SKILL.md": {
         "1.0.0": "c9b6a19cb34ac680720f629502cf1f772f2c1b918d0041fda0067785723ef5e8",
         "1.0.1": "c9b6a19cb34ac680720f629502cf1f772f2c1b918d0041fda0067785723ef5e8",
-        "1.1.0": "65cba489afe8e713cf7e6fa4d4dd704c8a6df7938a334048c1cbf7cfeace8859"
+        "1.1.0": "65cba489afe8e713cf7e6fa4d4dd704c8a6df7938a334048c1cbf7cfeace8859",
+        "1.4.0": "17c9bd67b7b0ab12dedaa332ca12018b55cbe9699d745adb2789a971be945eda"
     },
     "docs/Studio.md": {
         "1.0.0": "eb2524f76b6bb5d7ba69bc4c1a155fd275f26ed5ba2d6fb14341b99a1a546d75",
         "1.0.1": "eb2524f76b6bb5d7ba69bc4c1a155fd275f26ed5ba2d6fb14341b99a1a546d75",
-        "1.1.0": "e59e82758f0a4b0ad15d1da404b0acec335db7dfe83fd78dfc57c1645d54f699"
+        "1.1.0": "e59e82758f0a4b0ad15d1da404b0acec335db7dfe83fd78dfc57c1645d54f699",
+        "1.4.0": "0e61dfd9b8024349863e276672d6cdcb405120eefb1135a3e9fec68582b48e0f"
     },
     "START HERE.md": {
         "1.0.0": "1f59a63a8a111841ae7632d8f185fdf233756bff25ba8cca3405817c200d9188",
@@ -64,14 +66,14 @@ def update(root, apply=False):
     if not isinstance(config, dict) or config.get("workspace") != "project":
         raise ValueError("Choose an initialized game project, not the template.")
     pending = {}
-    print("Interview and guides 1.2.0 |", root)
+    print("Interview and guides 1.4.0 |", root)
     for rel, versions in RELEASES.items():
         path = safe_path(root, rel)
         if rel == "START HERE.md" and not path.exists():
             continue
         old = path.read_bytes()
         new = (ROOT / rel).read_bytes()
-        if digest(new) != versions.get("1.2.0",versions["1.1.0"]):
+        if digest(new) != versions.get("1.4.0", versions.get("1.2.0", versions["1.1.0"])):
             raise ValueError(f"Unexpected template file: {rel}. Extract a fresh release.")
         if digest(old) == digest(new):
             continue
@@ -87,7 +89,7 @@ def update(root, apply=False):
         return
     folder = safe_path(root, ".studio/backups")
     folder.mkdir(parents=True, exist_ok=True)
-    backup = Path(tempfile.mkdtemp(prefix="interview-1.2.0-", dir=folder))
+    backup = Path(tempfile.mkdtemp(prefix="interview-1.4.0-", dir=folder))
     print("Backup:", backup)
     for rel, (old, _) in pending.items():
         target = backup / rel

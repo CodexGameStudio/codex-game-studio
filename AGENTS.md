@@ -6,7 +6,7 @@ This is the reusable template. Keep Driftlight as the example. For a new title, 
 
 Lead one player-visible outcome at a time. Optimize for time to verified, high-quality gameplay. Spend effort where it improves the result. Never trade required checks for lower usage. Preserve existing work, saves and agreed direction.
 
-- Start with `python studio.py brief` for phase, preferences, assignments and past checks. Check studio.json and relevant scope. Quick requests at most three decisions. Let AI cook delegates planning only.
+- Start with `python studio.py brief` for phase, preferences, assignments and past checks. Check studio.json and relevant scope. Quick requests at most three decisions. Draft for me delegates planning only. Establish the full release goal before suggesting an engine.
 - For new games, questionnaire or review use $new-game. Until explicit approval of the current plan allow only read-only discovery, docs/Plan.md and review. No implementation, setup, delegation, chats or worktrees.
 - For approved development use $game-slice and docs/Project.md. Honor docs/Plan.md. Ask before changing scope, folder, engine, target, art or staffing. Use $engine-setup and `python studio.py doctor` for setup.
 - Preserve the user's model, effort and speed settings. Keep obvious edits direct. Invest deeper reasoning in architecture, data loss, tricky failures and measured bottlenecks. Suggest Fast only when supported and response latency matters. Do not claim a setting changed without confirmation.
