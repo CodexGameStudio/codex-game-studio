@@ -12,13 +12,15 @@ OPTIONS = {
     "Interview": {
         "Guided": "Ask a few questions at a time and offer a handoff by question 10.",
         "Quick": "Ask at most three key questions, then propose all remaining decisions.",
-        "Let AI cook": "I delegate the remaining design decisions. Go straight to a proposed plan.",
+        "Draft for me": "I delegate the remaining design decisions. Go straight to a proposed plan.",
     },
     "Engine": {
         key: (
-            "Recommend an engine for the full game."
+            "After learning my release target, art, gameplay and constraints, compare engines using official sources. Explain the best fit, tradeoff and a test. Never default to HTML."
             if key == "Help me choose"
-            else f"My preferred engine is {key}."
+            else "Ask which other engine I prefer."
+            if key == "Other"
+            else f"Check my preference for {key} against my release goal."
         )
         for key in ("Help me choose", "Unity", "Godot", "Unreal Engine", "Web", "Other")
     },
@@ -57,7 +59,36 @@ TUNING = {
     },
 }
 OPTIONS.update(TUNING)
-EDITABLE = ("Reports", *TUNING)
+DIRECTION = {
+    "Destination": {
+        "Undecided": "Establish how players will launch the finished game before choosing the engine.",
+        "PC or Steam": "Target an installed PC game. Confirm operating systems and whether Steam is required.",
+        "Website": "Target a game playable from a web link. Check browser and device limits.",
+        "Mobile": "Target a mobile app. Confirm devices, stores and touch controls.",
+        "Console": "Target a console release. Confirm platform access and export requirements.",
+        "Multiple platforms": "Confirm target platforms and release order, then check cross-platform constraints.",
+        "Private prototype": "Target a private prototype. Confirm what it should prove and how it will run.",
+        "Other": "Clarify my specific release target before recommending an engine.",
+    },
+    "Priority": {
+        "Balanced": "Prioritize working results, speed and quality. Avoid duplicate work.",
+        "Speed": "Shorten the path to a tested playable result. Defer optional polish.",
+        "Quality": "Prioritize feel and presentation. Review player-facing changes against the approved direction.",
+        "Full review": "Audit each change against scope, edge cases and regressions. Record evidence and gaps.",
+        "Save usage": "Minimize usage. Read only relevant files, reuse evidence when valid and keep essential tests.",
+    },
+}
+OPTIONS.update(DIRECTION)
+EDITABLE = ("Reports", *TUNING, "Priority")
+FILES = (
+    ("preferences.json", BASE_KEYS),
+    ("production.json", TUNING),
+    ("direction.json", DIRECTION),
+)
+# Keep the previous on-disk spelling for launchers embedded in 1.2/1.3 games.
+LEGACY_DRAFT = "Let AI cook"
+GUARD = "Follow my instructions. Label assumptions. Never invent work, features or test results."
+APPROVAL = "Keep my answers. Separate choices from recommendations. Wait for explicit approval before building."
 DEFAULTS = {key: next(iter(values)) for key, values in OPTIONS.items()}
 
 
@@ -74,14 +105,13 @@ def local(root, filename):
 
 def preferences(root):
     saved = {}
-    for filename, keys in [
-        ("preferences.json", BASE_KEYS),
-        ("production.json", TUNING),
-    ]:
+    for filename, keys in FILES:
         path = local(root, filename)
         if not path.exists():
             continue
         data = json.loads(path.read_text(encoding="utf8"))
+        if isinstance(data, dict) and data.get("Interview") == LEGACY_DRAFT:
+            data["Interview"] = "Draft for me"
         if (
             not isinstance(data, dict)
             or set(data) != set(keys)
@@ -102,17 +132,23 @@ def save_preferences(root, choices):
         v not in OPTIONS[k] for k, v in choices.items()
     ):
         raise ConfigError("Select one option for each setting.")
-    for filename, keys in [
-        ("preferences.json", BASE_KEYS),
-        ("production.json", TUNING),
-    ]:
+    for filename, keys in FILES:
         path = local(root, filename)
         path.parent.mkdir(exist_ok=True)
-        write_json(path, {k: choices[k] for k in keys})
+        values = {k: choices[k] for k in keys}
+        if values.get("Interview") == "Draft for me":
+            old_desk = root / "studio/desk.py"
+            if (
+                old_desk.is_file()
+                and old_desk.resolve() == old_desk
+                and b"Draft for me" not in old_desk.read_bytes()
+            ):
+                values["Interview"] = LEGACY_DRAFT
+        write_json(path, values)
 
 
 def prompt(choices, concept, phase):
-    guidance = " ".join(OPTIONS[k][choices[k]] for k in EDITABLE)
+    guidance = " ".join(OPTIONS[k][choices[k]] for k in EDITABLE) + " " + GUARD
     if phase == "review":
         return (
             "$new-game Resume my pending review. Keep my answers. Discuss revisions before making changes. Wait for explicit approval. "
@@ -127,7 +163,7 @@ def prompt(choices, concept, phase):
     return (
         "$new-game\n"
         + " ".join(opts[choices[k]] for k, opts in OPTIONS.items())
-        + " Keep my answers. Separate choices from recommendations. Wait for explicit approval before building.\n\n"
+        + f" {GUARD} {APPROVAL}\n\n"
         + (concept.strip() or "Resume my interview or ask for my game idea.")
     )
 
@@ -248,7 +284,9 @@ def brief(root):
     if prefs:
         rows.append("Preferences: " + " / ".join(prefs[k] for k in OPTIONS))
         if phase == "production":
-            rows.extend(TUNING[k][prefs[k]] for k in TUNING if prefs[k] != DEFAULTS[k])
+            rows.extend(
+                OPTIONS[k][prefs[k]] for k in EDITABLE if prefs[k] != DEFAULTS[k]
+            )
     if phase != "production":
         rows.append(
             "Paused. Resume $new-game in this folder. Keep existing decisions in docs/Plan.md."

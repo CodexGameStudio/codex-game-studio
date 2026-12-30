@@ -20,3 +20,4 @@ jobs:
       - run: python -B -m unittest discover -s tests
       - run: python -B studio.py mcp test
       - run: python -B studio.py verify
+      - run: node example/test.mjs --setup --out .studio/setup-check

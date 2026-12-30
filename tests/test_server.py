@@ -120,3 +120,34 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.post(action="refresh")[1]["path"], str(root))
         with patch("launcher.pick_folder", return_value=str(root)):
             self.assertEqual(self.post(action="open")[1]["path"], str(root))
+
+    def test_stale_project_and_phase_never_open_a_different_draft(self):
+        fields = {"parent": self.folder, "name": "Tide", "choices": DEFAULTS}
+        status, game = self.post(action="save", **fields)
+        self.assertEqual(status, 200)
+        self.assertEqual(self.post(action="hello")[1]["path"], game["path"])
+        with patch("launcher.launch") as launch:
+            for stale in [{"path": ""}, {"phase": "production"}]:
+                status, _ = self.post(action="save", openChat=True, **fields, **stale)
+                self.assertEqual(status, 400)
+            launch.assert_not_called()
+
+    def test_static_assets_and_handoff(self):
+        for route in launcher.STATIC_ROUTES:
+            status, data, headers = self.request("GET", route)
+            self.assertEqual(status, 200, route)
+            self.assertTrue(data)
+            self.assertNotIn(self.server.token.encode(), data)
+            self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        with (
+            patch("launcher.StudioServer") as factory,
+            patch("launcher.webbrowser.open", return_value=True) as opener,
+        ):
+            instance = factory.return_value.__enter__.return_value
+            instance.origin = self.server.origin
+            instance.token = self.server.token
+            instance.last_active = float("-inf")
+            launcher.main()
+            opener.assert_called_once_with(
+                self.server.origin + "/#" + self.server.token, new=2
+            )

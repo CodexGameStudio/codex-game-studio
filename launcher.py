@@ -198,11 +198,21 @@ class StudioSession:
                 "Enter a game idea as text and select whether to open Codex."
             )
         if self.game is None:
+            if fields.get("path"):
+                raise ConfigError("Open the game project again.")
             parent, name = fields.get("parent"), fields.get("name")
             if not isinstance(parent, str) or not isinstance(name, str):
                 raise ConfigError("Enter a parent folder and game name.")
             self.game = create(Path(parent).expanduser(), name, choices)
+        elif fields.get("path", str(self.game)) != str(self.game):
+            raise ConfigError(
+                "The open project changed. Refresh this tab before saving."
+            )
         previous = self.project(self.game)
+        if fields.get("phase", previous["phase"]) != previous["phase"]:
+            raise ConfigError(
+                "The project phase changed. Refresh the brief and review the draft again."
+            )
         if previous["phase"] != "questionnaire":
             for key in OPTIONS:
                 if key not in EDITABLE:
@@ -224,6 +234,8 @@ class StudioSession:
     def dispatch(self, fields):
         action = fields.get("action")
         if action == "hello":
+            if self.game is not None:
+                return self.project(self.game)
             return {"parent": str(Path.home()), "choices": DEFAULTS}
         if action == "ping":
             return {}

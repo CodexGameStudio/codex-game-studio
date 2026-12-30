@@ -66,7 +66,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(profiles.detect(self.root), "unity")
         with (
             patch.object(profiles.sys, "platform", "win32"),
-            patch.dict(profiles.os.environ, {"ProgramFiles": str(self.root)}),
+            patch.object(profiles.os, "environ", {**profiles.os.environ, "ProgramFiles": str(self.root)}),
         ):
             self.assertEqual(profiles._unity_editor(self.root), old)
             self.assertEqual(profiles._unity_editor(None), newest)
@@ -80,7 +80,7 @@ class ProfileTests(unittest.TestCase):
         with (
             patch.object(profiles.sys, "platform", "win32"),
             patch.object(profiles, "_windows_build", return_value=None),
-            patch.dict(profiles.os.environ, {"ProgramFiles": str(self.root)}),
+            patch.object(profiles.os, "environ", {**profiles.os.environ, "ProgramFiles": str(self.root)}),
         ):
             self.assertEqual(profiles._unreal_editor(self.root), intended)
 
@@ -204,7 +204,7 @@ class ProfileTests(unittest.TestCase):
             tools = profiles.discover_tools(self.root)
             self.assertEqual(Path(tools["STUDIO_GODOT"]), gui)
             spec = profiles.make_profile("auto", self.root)["commands"]["check"]
-            with patch.dict(profiles.os.environ, {"STUDIO_GODOT": sys.executable}):
+            with patch.object(profiles.os, "environ", {**profiles.os.environ, "STUDIO_GODOT": sys.executable}):
                 args = runner.resolve(spec, self.root, self.root, tools)
                 self.assertEqual(Path(args[0]), Path(sys.executable))
 

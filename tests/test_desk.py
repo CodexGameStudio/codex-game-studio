@@ -63,7 +63,7 @@ class LauncherTests(unittest.TestCase):
         self.assertFalse((self.root / ".studio/tasks.sqlite").exists())
 
     def test_design_handoff_and_resume(self):
-        self.choices["Interview"] = "Let AI cook"
+        self.choices["Interview"] = "Draft for me"
         self.assertIn("delegate", desk.prompt(self.choices, "game", "questionnaire"))
         self.assertIn("pending review", desk.prompt(self.choices, "", "review"))
         self.assertNotIn("$new-game", desk.prompt(self.choices, "", "production"))
@@ -200,16 +200,22 @@ class LauncherTests(unittest.TestCase):
     def test_site_choice_parity(self):
         import json
 
-        src = (launcher.ROOT / "site/app.js").read_text(encoding="utf8")
-        options = json.loads(
-            src.split("const options = ")[1].split(";\nconst choices")[0]
-        )
-        self.assertEqual(options, desk.OPTIONS)
-        html = (launcher.ROOT / "index.html").read_text(encoding="utf8")
-        for i, (key, opts) in enumerate(desk.OPTIONS.items()):
-            self.assertIn(
-                f'<label>{key}<select id="choice-{i}">'
-                + "".join(f"<option>{s}</option>" for s in opts)
-                + "</select>",
-                html,
-            )
+        src = (launcher.ROOT / "site/options.js").read_text(encoding="utf8")
+        schema = json.loads(src.split("const studio = ")[1].strip().removesuffix(";"))
+        self.assertEqual(schema["options"], desk.OPTIONS)
+        self.assertEqual(schema["guard"], desk.GUARD)
+        self.assertEqual(schema["approval"], desk.APPROVAL)
+        self.assertEqual(schema["editable"], list(desk.EDITABLE))
+
+    def test_old_draft_preference_works_in_both_versions(self):
+        old = {k: self.choices[k] for k in desk.BASE_KEYS}
+        old["Interview"] = desk.LEGACY_DRAFT
+        path = self.root / ".studio/preferences.json"
+        path.parent.mkdir(exist_ok=True)
+        write_json(path, old)
+        choices = desk.preferences(self.root)
+        self.assertEqual(choices["Interview"], "Draft for me")
+        (self.root / "studio/desk.py").write_text("old version")
+        desk.save_preferences(self.root, choices)
+        self.assertIn(desk.LEGACY_DRAFT, path.read_text())
+        self.assertEqual(desk.preferences(self.root), choices)

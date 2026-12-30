@@ -170,7 +170,12 @@ async function run() {
       await wait(100);
     }
     if (!connection) throw new Error('Browser did not create its test tab in 15 seconds.');
-    await exercise(connection.call);
+    if (process.argv.includes('--setup')) {
+      const { testSetup } = await import('../tests/planner.mjs');
+      await testSetup(connection.call);
+    } else {
+      await exercise(connection.call);
+    }
   } finally {
     if (connection) {
       await connection.call('Browser.close').catch(() => {});
@@ -185,4 +190,4 @@ async function run() {
   }
 }
 await run();
-console.log('PASS Driftlight in browser: real input, locked harbor, no duplicate pickups, win, reset and touch.');
+if (!process.argv.includes('--setup')) console.log('PASS Driftlight in browser: real input, locked harbor, no duplicate pickups, win, reset and touch.');
