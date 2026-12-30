@@ -11,6 +11,7 @@ from studio import desk
 if __name__ == "__main__":
     schema = {
         "options": desk.OPTIONS,
+        "bible": desk.BIBLE,
         "guard": desk.GUARD,
         "approval": desk.APPROVAL,
         "editable": desk.EDITABLE,

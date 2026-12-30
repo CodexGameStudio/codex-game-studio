@@ -49,6 +49,10 @@ class CoverageTests(unittest.TestCase):
 
     def test_rejects_invalid_coverage(self):
         cases = [
+            (
+                PLAN + "\n## Notes\n- F009 | Hidden | Late task | Missing mapping",
+                "outside its section",
+            ),
             (PLAN.replace("M25 |", "M101 |"), "milestone ID"),
             (PLAN.replace("M25 |", "M0 |"), "duplicate milestone M0"),
             (PLAN.replace("M25 |", "M75 |").replace("M100 |", "M50 |"), "increasing"),

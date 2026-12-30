@@ -101,6 +101,10 @@ def _sections(plan):
                 seen.add(section)
             continue
         if not section:
+            if re.match(r"^[-*+]\s+[FM][0-9]+\s*\|", line):
+                raise ConfigError(
+                    f"Plan line {number}: a record outside its section. The plan needs both {BIBLE} and {MILESTONES}."
+                )
             continue
         bullet = BULLET.match(line)
         content = line[bullet.end() :] if bullet else line
@@ -153,7 +157,7 @@ def parse(plan):
         milestones[key] = Milestone(title, refs, test)
     if "M0" not in milestones or "M100" not in milestones:
         raise ConfigError(
-            "The roadmap needs M0 for the first playable milestone and M100 for release."
+            "The roadmap needs M0 for the first risk test and M100 for release."
         )
     missing = features.keys() - owners.keys()
     if missing:

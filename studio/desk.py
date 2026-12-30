@@ -10,13 +10,13 @@ from .runner import ConfigError, load, require_production, write_json
 
 OPTIONS = {
     "Interview": {
-        "Guided": "Ask a few questions at a time and offer a handoff by question 10.",
+        "Guided": "Offer a handoff by question 10.",
         "Quick": "Ask at most three key questions, then propose all remaining decisions.",
         "Draft for me": "I delegate the remaining design decisions. Go straight to a proposed plan.",
     },
     "Engine": {
         key: (
-            "After learning my release target, art, gameplay and constraints, compare engines using official sources. Explain the best fit, tradeoff and a test. Never default to HTML."
+            "Compare engines for the release, gameplay and art using official sources. No HTML default."
             if key == "Help me choose"
             else "Ask which other engine I prefer."
             if key == "Other"
@@ -25,18 +25,20 @@ OPTIONS = {
         for key in ("Help me choose", "Unity", "Godot", "Unreal Engine", "Web", "Other")
     },
     "Team": {
-        "Specialists as needed": "Handle simple tasks directly. Propose parallel specialists only for independent work that shortens delivery or catches a distinct risk. No studio concurrency cap.",
+        "Studio chats": "After approval use one project. Only the director assigns work to recurring departments or temporary worker chats as needed. No subagents.",
+        "Specialists as needed": "Only the director may propose temporary subagents for independent work after approval. Handle simple tasks directly.",
         "One chat": "Work in one chat without delegation.",
-        "Departments": "Propose persistent departments for recurring work. Confirm chat creation and assignment permissions.",
-        "Hybrid": "Propose departments for ongoing ownership and temporary specialists for independent tasks. Confirm permissions.",
+        "Departments": "Propose persistent department chats for recurring work. Only the director delegates. No subagents.",
+        "Hybrid": "Propose department chats plus director-only subagents for bounded work after approval. Departments never delegate.",
     },
     "First goal": {
+        "Director recommends": "Recommend a small first build to test the biggest risk.",
         "Playable loop": "First prove one playable loop with a failure and retry.",
         "Visual prototype": "First prove the look in one controllable scene.",
         "Technical prototype": "First test the riskiest technical assumption with a measurable target.",
     },
     "Reports": {
-        "Concise": "Summarize changes, test evidence, gaps and the next step briefly.",
+        "Concise": "Report changes, evidence and gaps briefly.",
         "Explain as we go": "Explain each milestone and test result in beginner-friendly language.",
     },
 }
@@ -44,24 +46,24 @@ OPTIONS = {
 BASE_KEYS = tuple(OPTIONS)
 TUNING = {
     "Reasoning": {
-        "Match the task": "Keep routine changes direct. Reason deeply about risky design, correctness or repeated failures.",
+        "Match the task": "Match reasoning to risk. Handle simple work directly.",
         "Extra risk review": "Review edge cases and alternatives before high-impact or hard-to-reverse changes.",
         "Follow my settings": "Use my selected reasoning settings without suggesting changes.",
     },
     "Fast mode advice": {
+        "No suggestions": "Do not enable or suggest Fast.",
         "When it helps": "Suggest Fast only when model response time delays useful work, never to speed up external builds.",
         "During iteration": "Suggest Fast during repeated interactive edits if available and useful.",
-        "No suggestions": "Do not suggest speed changes.",
     },
     "Playtest evidence": {
-        "Playable milestones": "Require a playtest with evidence for playable milestones.",
+        "Playable milestones": "Require playable milestone evidence.",
         "Every verification": "Require a playtest with evidence on every full verification. Use focused checks during iteration.",
     },
 }
 OPTIONS.update(TUNING)
 DIRECTION = {
     "Destination": {
-        "Undecided": "Establish how players will launch the finished game before choosing the engine.",
+        "Undecided": "Clarify the release target before choosing.",
         "PC or Steam": "Target an installed PC game. Confirm operating systems and whether Steam is required.",
         "Website": "Target a game playable from a web link. Check browser and device limits.",
         "Mobile": "Target a mobile app. Confirm devices, stores and touch controls.",
@@ -71,7 +73,7 @@ DIRECTION = {
         "Other": "Clarify my specific release target before recommending an engine.",
     },
     "Priority": {
-        "Balanced": "Prioritize working results, speed and quality. Avoid duplicate work.",
+        "Balanced": "Use compact handoffs, focused checks and one integrated verification per build.",
         "Speed": "Shorten the path to a tested playable result. Defer optional polish.",
         "Quality": "Prioritize feel and presentation. Review player-facing changes against the approved direction.",
         "Full review": "Audit each change against scope, edge cases and regressions. Record evidence and gaps.",
@@ -79,16 +81,71 @@ DIRECTION = {
     },
 }
 OPTIONS.update(DIRECTION)
+VISUALS = {
+    "View": {
+        "Help me choose": "Recommend a camera and dimension.",
+        **{
+            v: f"Game view: {v}."
+            for v in (
+                "2D",
+                "2D top-down",
+                "2D side view",
+                "2D isometric",
+                "2D fixed screen",
+                "2.5D",
+                "3D",
+                "3D first-person",
+                "3D third-person",
+                "3D top-down",
+                "3D isometric",
+                "3D free camera",
+                "3D fixed camera",
+                "VR",
+            )
+        },
+        "Custom": "Use my custom view.",
+    },
+    "Art style": {
+        "Help me choose": "Recommend an art style.",
+        **{
+            v: f"Art style: {v}."
+            for v in (
+                "Pixel art",
+                "Hand-drawn",
+                "Painted",
+                "Flat vector",
+                "Cartoon",
+                "Comic book",
+                "Low-poly",
+                "Voxel",
+                "Cel-shaded",
+                "Stylized 3D",
+                "Retro 3D",
+                "Realistic",
+                "Minimalist",
+            )
+        },
+        "Custom": "Use my custom art style.",
+    },
+}
+OPTIONS.update(VISUALS)
 EDITABLE = ("Reports", *TUNING, "Priority")
 FILES = (
     ("preferences.json", BASE_KEYS),
     ("production.json", TUNING),
     ("direction.json", DIRECTION),
+    ("visuals.json", VISUALS),
 )
 # Keep the previous on-disk spelling for launchers embedded in 1.2/1.3 games.
 LEGACY_DRAFT = "Let AI cook"
-GUARD = "Follow my instructions. Label assumptions. Never invent work, features or test results."
-APPROVAL = "Keep my answers. Separate choices from recommendations. Wait for explicit approval before building."
+BIBLE = (
+    "Write a full game bible in docs/Plan.md with gameplay, systems, content, visuals, release and acceptance tests for every feature ID. "
+    "Map each ID exactly once across milestones M0 to M100. Check dependencies, exit tests and coverage both ways."
+)
+GUARD = "Follow my instructions. Flag assumptions. Never invent results."
+APPROVAL = (
+    "Separate my choices from proposals. Wait for explicit approval before building."
+)
 DEFAULTS = {key: next(iter(values)) for key, values in OPTIONS.items()}
 
 
@@ -121,7 +178,21 @@ def preferences(root):
         ):
             raise ConfigError("Unknown studio preferences. Check the launcher version.")
         saved.update(data)
+    # Old embedded runners only recognize the team and first-build values they shipped with.
+    extra = local(root, "launcher-compat.json")
+    if saved and extra.is_file():
+        data = json.loads(extra.read_text(encoding="utf8"))
+        if isinstance(data, dict):
+            for key, (current, previous) in COMPAT.items():
+                if saved.get(key) == previous and data.get(key) == current:
+                    saved[key] = current
     return {**DEFAULTS, **saved} if saved else {}
+
+
+COMPAT = {
+    "Team": ("Studio chats", "Departments"),
+    "First goal": ("Director recommends", "Playable loop"),
+}
 
 
 def save_preferences(root, choices):
@@ -132,22 +203,36 @@ def save_preferences(root, choices):
         v not in OPTIONS[k] for k, v in choices.items()
     ):
         raise ConfigError("Select one option for each setting.")
+    old_desk = root / "studio/desk.py"
+    legacy = {}
+    source = None
+    if old_desk.is_file() and old_desk.resolve() == old_desk:
+        source = old_desk.read_bytes()
+        if b"Director recommends" not in source:
+            legacy = {
+                key: current
+                for key, (current, _) in COMPAT.items()
+                if choices[key] == current
+            }
+    sidecar = local(root, "launcher-compat.json")
     for filename, keys in FILES:
         path = local(root, filename)
         path.parent.mkdir(exist_ok=True)
         values = {k: choices[k] for k in keys}
-        if values.get("Interview") == "Draft for me":
-            old_desk = root / "studio/desk.py"
-            if (
-                old_desk.is_file()
-                and old_desk.resolve() == old_desk
-                and b"Draft for me" not in old_desk.read_bytes()
-            ):
-                values["Interview"] = LEGACY_DRAFT
+        for key in legacy.keys() & values.keys():
+            values[key] = COMPAT[key][1]
+        if (
+            values.get("Interview") == "Draft for me"
+            and source is not None
+            and b"Draft for me" not in source
+        ):
+            values["Interview"] = LEGACY_DRAFT
         write_json(path, values)
+    if legacy or sidecar.exists():
+        write_json(sidecar, legacy)
 
 
-def prompt(choices, concept, phase):
+def prompt(choices, concept, phase, visuals=""):
     guidance = " ".join(OPTIONS[k][choices[k]] for k in EDITABLE) + " " + GUARD
     if phase == "review":
         return (
@@ -162,8 +247,13 @@ def prompt(choices, concept, phase):
         )
     return (
         "$new-game\n"
-        + " ".join(opts[choices[k]] for k, opts in OPTIONS.items())
-        + f" {GUARD} {APPROVAL}\n\n"
+        + " ".join(
+            opts[choices[k]]
+            for k, opts in OPTIONS.items()
+            if k != "Destination" or choices["Engine"] == "Help me choose"
+        )
+        + f" {BIBLE} {GUARD} {APPROVAL}\n\n"
+        + (f"Visual direction: {visuals.strip()}\n" if visuals.strip() else "")
         + (concept.strip() or "Resume my interview or ask for my game idea.")
     )
 
@@ -282,7 +372,14 @@ def brief(root):
         else {}
     )
     if prefs:
-        rows.append("Preferences: " + " / ".join(prefs[k] for k in OPTIONS))
+        rows.append(
+            "Preferences: "
+            + " / ".join(
+                prefs[k]
+                for k in OPTIONS
+                if k != "Destination" or prefs["Engine"] == "Help me choose"
+            )
+        )
         if phase == "production":
             rows.extend(
                 OPTIONS[k][prefs[k]] for k in EDITABLE if prefs[k] != DEFAULTS[k]

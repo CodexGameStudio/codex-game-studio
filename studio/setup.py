@@ -160,7 +160,7 @@ def project_instructions(source):
     )
 
 
-def init_project(root, dest, engine, merge=False, with_git=True, new_game=False):
+def init_project(root, dest, engine, merge=False, with_git=True, new_game=False, *, allow_subagents=False):
     if load(root).get("workspace") != "template":
         raise ConfigError("Already initialized. Stay in this game folder. Use $new-game for planning.")
     dest = dest.resolve()
@@ -231,6 +231,12 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False)
             + ". Use --merge-instructions to append only to AGENTS.md. See docs/Studio.md for custom installs."
         )
     cfg = writes[".codex/config.toml"].decode("utf-8-sig")
+    # Only change a freshly generated file. Never rewrite a game's installed settings.
+    if allow_subagents and planning:
+        cfg = cfg.replace("\r\n", "\n")
+        cfg = cfg.replace("[agents]\nenabled = false", "[agents]\nenabled = true", 1)
+        if tomllib.loads(cfg).get("agents", {}).get("enabled") is not True:
+            raise ConfigError("Check the template's [agents] setting before opting in.")
     for name in MCP_NAMES:
         cfg = enable(
             cfg,

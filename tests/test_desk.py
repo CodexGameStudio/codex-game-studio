@@ -45,6 +45,22 @@ class LauncherTests(unittest.TestCase):
         )
         self.assertIn("model=custom, agent effort=medium", desk.brief(self.root))
 
+    def test_subagent_opt_in_only_for_new_project(self):
+        import tomllib
+
+        for team in desk.OPTIONS["Team"]:
+            choices = {**desk.DEFAULTS, "Team": team}
+            root = launcher.create(self.parent, team, choices)
+            path = root / ".codex/config.toml"
+            config = tomllib.loads(path.read_text())
+            self.assertEqual(
+                config["agents"]["enabled"], team in ("Specialists as needed", "Hybrid")
+            )
+            self.assertTrue(config["mcp_servers"]["game_studio"]["enabled"])
+            original = path.read_bytes()
+            desk.save_preferences(root, desk.DEFAULTS)
+            self.assertEqual(path.read_bytes(), original)
+
     def test_first_chat(self):
         desk.save_preferences(self.root, self.choices)
         self.assertEqual(desk.preferences(self.root), self.choices)
@@ -128,9 +144,10 @@ class LauncherTests(unittest.TestCase):
         self.assertLess(len(summary), len(self.cli("latest")))
 
     def test_production_defaults_and_settings_integrity(self):
-        self.assertEqual(desk.DEFAULTS["Team"], "Specialists as needed")
+        self.assertEqual(desk.DEFAULTS["Team"], "Studio chats")
+        self.assertEqual(desk.DEFAULTS["First goal"], "Director recommends")
         self.assertEqual(desk.DEFAULTS["Reasoning"], "Match the task")
-        self.assertEqual(desk.DEFAULTS["Fast mode advice"], "When it helps")
+        self.assertEqual(desk.DEFAULTS["Fast mode advice"], "No suggestions")
         self.assertEqual(desk.DEFAULTS["Playtest evidence"], "Playable milestones")
         config = self.root / ".codex/config.toml"
         before = config.read_bytes()
@@ -203,6 +220,7 @@ class LauncherTests(unittest.TestCase):
         src = (launcher.ROOT / "site/options.js").read_text(encoding="utf8")
         schema = json.loads(src.split("const studio = ")[1].strip().removesuffix(";"))
         self.assertEqual(schema["options"], desk.OPTIONS)
+        self.assertEqual(schema["bible"], desk.BIBLE)
         self.assertEqual(schema["guard"], desk.GUARD)
         self.assertEqual(schema["approval"], desk.APPROVAL)
         self.assertEqual(schema["editable"], list(desk.EDITABLE))
@@ -219,3 +237,21 @@ class LauncherTests(unittest.TestCase):
         desk.save_preferences(self.root, choices)
         self.assertIn(desk.LEGACY_DRAFT, path.read_text())
         self.assertEqual(desk.preferences(self.root), choices)
+
+    def test_bible_and_release_target(self):
+        choices = {**desk.DEFAULTS, "Destination": "Website"}
+        draft = desk.prompt(choices, "game", "questionnaire")
+        for word in (
+            "M0",
+            "M100",
+            "game bible",
+            "No subagents",
+            "web link",
+            "approval",
+        ):
+            self.assertIn(word, draft)
+        choices["Engine"] = "Unity"
+        fixed = desk.prompt(choices, "game", "questionnaire")
+        self.assertNotIn("web link", fixed)
+        self.assertIn("Unity", fixed)
+        self.assertNotIn("M100", desk.prompt(choices, "", "production"))

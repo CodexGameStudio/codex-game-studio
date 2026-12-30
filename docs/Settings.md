@@ -8,7 +8,7 @@ Open the actual game folder in Codex. Review `AGENTS.md` and the project configu
 | Speed | Start at your normal speed. Consider Fast when waiting for model output is the bottleneck. Engine builds and playtests have their own run times. |
 | Permissions | The project uses workspace writes and asks for approval when a command needs broader access. Review action and tool prompts before accepting them. |
 | Tools | The bundled `game_studio` MCP server reads project status and results. Enable optional integrations for the tools your game uses. [MCP integrations](MCP.md) |
-| Parallel work | After approval, the Director coordinates persistent department chats for recurring responsibilities and separate worker chats for independent tasks. Native subagents are off by default and optional for the Director. Codex controls runtime capacity. |
+| Parallel work | After approval, the Director coordinates persistent department chats for recurring responsibilities and separate worker chats for independent tasks. The new project sets `agents.enabled = false` by default. Choosing a team with subagents before creating a folder opts into this project setting. Only the Director may assign them under studio rules. Codex controls runtime capacity. |
 
 ## Starting a chat
 

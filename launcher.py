@@ -56,7 +56,13 @@ def create(parent, name, choices):
         raise ConfigError(
             "That name is taken. Choose another name or use Open project."
         )
-    init_project(ROOT, target, PROFILES.get(choices["Engine"], "auto"), with_git=True)
+    init_project(
+        ROOT,
+        target,
+        PROFILES.get(choices["Engine"], "auto"),
+        with_git=True,
+        allow_subagents=choices["Team"] in ("Specialists as needed", "Hybrid"),
+    )
     return target
 
 
@@ -157,13 +163,19 @@ class StudioSession:
                 choices["Engine"],
             )
         idea = ""
+        visuals = ""
         if phase == "questionnaire":
             path = local(game, "launcher-idea.json")
             if path.is_file():
                 idea = json.loads(path.read_text(encoding="utf8"))
                 if not isinstance(idea, str):
                     raise ConfigError("The saved game idea is not text.")
-        message = prompt(choices, idea, phase)
+            notes = local(game, "visual-notes.json")
+            if notes.is_file():
+                visuals = json.loads(notes.read_text(encoding="utf8"))
+                if not isinstance(visuals, str):
+                    raise ConfigError("The saved visual direction is not text.")
+        message = prompt(choices, idea, phase, visuals)
         if phase == "production" and not (game / "studio/desk.py").is_file():
             message = message.replace(
                 "current studio brief", "project notes in docs/Project.md"
@@ -174,6 +186,7 @@ class StudioSession:
             "name": game.name,
             "phase": phase,
             "idea": idea,
+            "visuals": visuals,
             "choices": choices,
             "brief": brief(game),
             "draft": message,
@@ -192,6 +205,9 @@ class StudioSession:
         ):
             raise ConfigError("Choose one of the available values for each setting.")
         idea = fields.get("idea", "")
+        visuals = fields.get("visuals", "")
+        if not isinstance(visuals, str) or len(visuals) > 1500:
+            raise ConfigError("Enter up to 1,500 characters for your visual direction.")
         open_chat = fields.get("openChat", False)
         if not isinstance(idea, str) or not isinstance(open_chat, bool):
             raise ConfigError(
@@ -217,9 +233,17 @@ class StudioSession:
             for key in OPTIONS:
                 if key not in EDITABLE:
                     choices[key] = previous["choices"][key]
+        if (
+            previous["phase"] == "questionnaire"
+            and choices["Engine"] != "Help me choose"
+        ):
+            choices["Destination"] = DEFAULTS["Destination"]
         save_preferences(self.game, choices)
         if previous["phase"] == "questionnaire":
             write_json(local(self.game, "launcher-idea.json"), idea.strip())
+            notes = local(self.game, "visual-notes.json")
+            if visuals.strip() or notes.exists():
+                write_json(notes, visuals.strip())
         result = self.project(self.game)
         if open_chat:
             try:

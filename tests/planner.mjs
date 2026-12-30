@@ -19,26 +19,39 @@ export async function testSetup(call) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 820, mobile: false, deviceScaleFactor: 1 });
     const fits = async () => assert.ok(await read('document.documentElement.scrollWidth <= innerWidth'));
     await fits();
-    await choose('API');
-    await choose('Balanced');
-    assert.match(await read('document.getElementById("summary").innerText'), /One chat/);
-    await choose('Pro');
-    await choose('Full review');
-    await click('#next');
-    await fits();
+    assert.equal(await read('document.querySelectorAll(".step").length'), 2);
+    assert.equal(await read('document.querySelector("#config").open'), false);
+    await choose('2D top-down');
+    await choose('Pixel art');
     await choose('PC or Steam');
+    await choose('Unity');
+    assert.ok(await read('document.querySelector("#field-destination").hidden'));
+    await click('#next');
+    assert.ok(!await read('document.querySelector("#draft").textContent.includes("Steam")'));
+    await click('#back');
+    await click('#field-engine input[value="Help me choose"]');
+    assert.ok(!await read('document.querySelector("#field-destination").hidden'));
+    await click('#settings');
+    await fits();
     await choose('Hybrid');
+    await click('#cancel');
+    await click('#settings');
+    await choose('API');
+    await choose('Every verification');
     await choose('Draft for me');
+    await click('#apply');
     await click('#next');
     await fits();
     const draft = await read('document.getElementById("draft").textContent');
-    for (const text of ['Steam', 'delegate', 'departments', 'every full verification', 'approval']) {
+    for (const text of ['Steam', 'delegate', 'departments', 'every full verification', 'approval',
+                         '2D top-down', 'Pixel art', 'game bible', 'M0 to M100', 'No subagents', 'Do not enable or suggest Fast']) {
       assert.ok(draft.includes(text), text);
     }
     assert.ok(await read('document.getElementById("launch").hidden'));
     await click('#back');
+    await click('#settings');
     await click('#reset');
-    await click('#back');
+    await click('#apply');
   }
-  console.log('PASS planner presets, mobile layout, browser-only handoff and approval');
+  console.log('PASS planner settings, destination, mobile layout, roadmap and approval');
 }

@@ -132,6 +132,30 @@ class ServerTests(unittest.TestCase):
                 self.assertEqual(status, 400)
             launch.assert_not_called()
 
+    def test_visual_direction_persists_and_freezes_with_review(self):
+        settings = {**DEFAULTS, "View": "2D top-down", "Art style": "Custom"}
+        fields = {
+            "parent": self.folder,
+            "name": "Night",
+            "choices": settings,
+            "visuals": "Dark ink and red lights",
+        }
+        code, out = self.post(action="save", **fields)
+        self.assertEqual(code, 200, out)
+        self.assertIn("2D top-down", out["draft"])
+        self.assertIn(fields["visuals"], out["draft"])
+        self.assertEqual(self.post(action="refresh")[1]["visuals"], fields["visuals"])
+        root = Path(out["path"])
+        write_json(root / "studio.json", {**load(root), "phase": "review"})
+        code, out = self.post(action="save", choices=DEFAULTS, visuals="ignore")
+        self.assertEqual(code, 200)
+        self.assertEqual(out["choices"]["View"], "2D top-down")
+        self.assertNotIn("ignore", out["draft"])
+        self.assertEqual(
+            json.loads((root / ".studio/visual-notes.json").read_text()),
+            fields["visuals"],
+        )
+
     def test_static_assets_and_handoff(self):
         for route in launcher.STATIC_ROUTES:
             status, data, headers = self.request("GET", route)

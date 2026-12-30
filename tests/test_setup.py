@@ -13,6 +13,16 @@ from studio import runner, setup
 ROOT = Path(__file__).resolve().parents[1]
 
 
+SCOPE = """
+## Game bible
+- F001 | Movement | Move along the shore | Reach the beacon with movement controls
+- F002 | Delivery | Launch the installed game | Load the beach from a fresh install
+## Milestones
+- M0 | First route | F001 | Walk to the beacon
+- M100 | Release | F002 | Start the packaged game on the target
+"""
+
+
 class InstallTests(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory(prefix="game studio test ")
@@ -82,7 +92,7 @@ class InstallTests(unittest.TestCase):
         self.cli("approve", "anything", expected=2)
         draft.write_text("   ")
         self.cli("review", "--engine", "custom", expected=2)
-        draft.write_text("Mouse controls on desktop")
+        draft.write_text("Mouse controls on desktop" + SCOPE)
         settings = self.dest / ".codex/config.toml"
         original = settings.read_bytes()
         for phase in ("questionnaire", "review"):
@@ -100,7 +110,7 @@ class InstallTests(unittest.TestCase):
             self.cli("review", "--engine", "unity")
         rev = runner.load(self.dest)["revision"]
         self.cli("approve", "wrong", expected=2)
-        draft.write_text("Keyboard controls on desktop")
+        draft.write_text("Keyboard controls on desktop" + SCOPE)
         self.cli("approve", rev, expected=2)
         self.cli("review", "--engine", "unity")
         revised = runner.load(self.dest)["revision"]
@@ -129,7 +139,7 @@ class InstallTests(unittest.TestCase):
             with self.subTest(engine=engine):
                 dest = self.dest / engine
                 setup.init_project(ROOT, dest, "auto", with_git=False)
-                (dest / "docs/Plan.md").write_text("Test " + engine)
+                (dest / "docs/Plan.md").write_text("Test " + engine + SCOPE)
                 rev = setup.review(dest, engine)
                 approved = setup.approve(dest, rev)
                 self.assertEqual(approved["engine"], engine)
@@ -140,7 +150,7 @@ class InstallTests(unittest.TestCase):
 
     def test_plan_moved_to_another_project_needs_review(self):
         self.install()
-        (self.dest / "docs/Plan.md").write_text("Approved location matters")
+        (self.dest / "docs/Plan.md").write_text("Approved location matters" + SCOPE)
         revision = setup.review(self.dest, "unity")
         moved = self.dest.rename(self.dest.with_name("Renamed"))
         with self.assertRaises(runner.ConfigError):
@@ -165,17 +175,17 @@ class InstallTests(unittest.TestCase):
     def test_reopened_review_preserves_custom_commands_and_gates_engine_change(self):
         self.install()
         plan = self.dest / "docs/Plan.md"
-        plan.write_text("First milestone")
+        plan.write_text("First milestone" + SCOPE)
         setup.approve(self.dest, setup.review(self.dest, "custom"))
         game = runner.load(self.dest)
         game["commands"]["check"]["timeout"] = 47
         runner.write_json(self.dest / "studio.json", game)
-        plan.write_text("Revised direction")
+        plan.write_text("Revised direction" + SCOPE)
         revision = setup.review(self.dest, "custom")
         self.cli("verify", expected=2)
         revised = setup.approve(self.dest, revision)
         self.assertEqual(revised["commands"], game["commands"])
-        plan.write_text("Approved migration proposal")
+        plan.write_text("Approved migration proposal" + SCOPE)
         migration = setup.review(self.dest, "godot")
         with self.assertRaises(runner.ConfigError):
             setup.approve(self.dest, revision)

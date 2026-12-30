@@ -48,6 +48,27 @@ Open the new project root in Codex. Fill in [the game brief](Project.md) or link
 
 Keep the approved full game bible in `docs/Plan.md`. Give each approved feature one owning milestone. Number meaningful checkpoints along M0–M100, leaving gaps for later refinements. M25, for example, names a checkpoint and implies no percentage of work completed. Use the active ID in `docs/Project.md` and read one chunk with `python studio.py roadmap M25` before working. Older projects can read the corresponding plan section directly.
 
+### How the roadmap works
+
+Start with a short description of what the player does, then detail the features, visuals, systems, scope and exclusions in the same document. Each release requirement has an ID, observable behavior and acceptance check. Each checkpoint has one or more IDs and an exit test. Here is an example of the required rows.
+
+```text
+## Game bible
+- F001 | Helm | Left turns the boat | Release stops the turn
+- F002 | Camera | Top-down pixel art keeps the pier visible | Inspect the approach at the target resolution
+- F003 | Rescue | A rescued sailor boards the boat | Return the sailor to the pier
+- F004 | Release | The packaged game runs offline | Launch on a clean target computer
+
+## Milestones
+- M0 | Handling and framing | F001, F002 | Navigate the channel and inspect the pier
+- M25 | Rescue loop | F003 | Complete a rescue and retry a failed trip
+- M100 | Release candidate | F004 | Install, launch and repeat the complete player route
+```
+
+For new projects, `python studio.py roadmap` checks the rows. Review and approval also check the same structure. Unmapped features, unknown IDs and duplicate assignments block review. This verifies the declared mapping only. The director must still compare the bible to your brief, check dependencies and run the actual tests. A later regression test can revisit any feature without adding a second owner.
+
+The design draws on [Unity’s scope guidance](https://unity.com/blog/one-page-game-design-document) and [bidirectional requirements traceability](https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695427/SWE-052%2B-%2BBidirectional%2BTraceability). The checkpoint scale and one-owner rule are conventions of this template.
+
 The director checks the current objective, handles tiny changes and resolves blocking decisions. Use one Codex project. Once staffing is approved, persistent department chats keep recurring ownership and context. Open temporary worker chats for distinct assignments when independent work can finish sooner or cover a meaningful risk. Reuse active owners. Department and worker chats never delegate. Only the director coordinates and can use subagents after explicit user opt-in. The workflow adds no concurrency cap and preserves your model and speed choices. [Codex worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees) · [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 ### Assign one outcome
