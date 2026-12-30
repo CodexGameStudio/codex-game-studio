@@ -2,9 +2,7 @@
 
 ## Start from the template
 
-Use Python 3.11 or later and Codex with access to a local project. On Windows, double-click `New Project.cmd` in the extracted template and enter your game's folder path. On macOS or Linux, run `python3 studio.py init "$HOME/Games/MyGame"` from the extracted template. A new or empty folder starts in **questionnaire**. Open that game folder in Codex and paste `$new-game` and your concept. The template's `START HERE.md` has a prompt you can copy.
-
-The launcher accepts a folder with design notes or placeholder files. If it asks about other existing files, choose **new** for game references or **adopt** for existing game code. Use the launcher once per project. The destination owns the game even while it has no engine files.
+Install Python 3.11 or later and use Codex with local project access. Follow the [launcher guide](Launcher.md) or create a project from the command line below. Keep the template separate from the game folder. A new or empty folder starts in **questionnaire**. The new project's main chat owns the interview and production.
 
 The equivalent PowerShell commands below start a blank game, add the interview to a folder of references, or copy the playable demo. Choose one.
 
@@ -46,51 +44,46 @@ Use a separate destination outside the template. Existing game files are left in
 
 Open the new project root in Codex. Fill in [the game brief](Project.md) or link the existing design source. Run `python studio.py doctor` and address only the dependencies for this game. Set up the test routes in [Engines.md](Engines.md) and review [studio.json](../studio.json). Changing engines in place with `python studio.py configure --engine auto` saves the prior profile in .studio/backups. Use this only for an intentional profile change. The demo itself uses custom commands, so do not reconfigure it for ordinary use.
 
-## Run a production task
+## Approval to first playtest
+
+Keep the approved full game bible in `docs/Plan.md`. Give each approved feature one owning milestone. Number meaningful checkpoints along M0–M100, leaving gaps for later refinements. M25, for example, names a checkpoint and implies no percentage of work completed. Use the active ID in `docs/Project.md` and read one chunk with `python studio.py roadmap M25` before working. Older projects can read the corresponding plan section directly.
+
+The director checks the current objective, handles tiny changes and resolves blocking decisions. Use one Codex project. Once staffing is approved, persistent department chats keep recurring ownership and context. Open temporary worker chats for distinct assignments when independent work can finish sooner or cover a meaningful risk. Reuse active owners. Department and worker chats never delegate. Only the director coordinates and can use subagents after explicit user opt-in. The workflow adds no concurrency cap and preserves your model and speed choices. [Codex worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees) · [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+
+### Assign one outcome
 
 ```text
-$game-slice Implement the checkpoint reward in this project.
-The first crossing adds 25 coins and shows one toast. Re-entry and
-a reload must not pay again. Preserve existing saves. Run the affected
-tests, play through normal controls, and return a short result.
+M25 · Checkpoint reward
+Own reward logic and its fixture. Keep the save schema and HUD
+interface unchanged. First crossing adds 25 coins and shows one
+toast. Re-entry and reload must not pay again. Run the focused
+test. Return the change, command, result and any gap.
 ```
 
-The lead owns requirements, integration and the final evidence. Ask for help by role when work can genuinely proceed independently.
+Reference the milestone, existing contracts and project brief. List the ownership boundary, acceptance checks and stopping point. In the lead checkout use `python studio.py tasks` and claim the task before assigning to avoid duplicate owners. Release the claim after integration, verification or cancellation. Keep related changes with one owner and reserve separate review for meaningful risks.
 
-| Specialist | Appropriate assignment |
+| Role | Typical ownership |
 |---|---|
-| game_designer | Express game rules and edge cases as observable player outcomes. |
-| gameplay_engineer | Implement scoped mechanics, input, save or simulation changes. |
-| technical_artist | Inspect scenes, imports, meshes, animation, audio cues, UI or visual output. |
-| playtester | Reproduce a defect, own test fixtures or independently check a player path. |
-| performance_engineer | Compare measured frame times, loading and memory on matched runs. |
-| build_engineer | Verify the engine setup, packaging and startup of fresh artifacts. |
-
-## Choose a chat or subagent
-
-| Situation | Who owns the work | Why |
-|---|---|---|
-| Tune a jump height or fix one HUD label | Current chat | It already has the context and can check the result directly. |
-| Fix a duplicate reward and prove it survives reload | Lead plus a playtester if useful | The playtester can independently reproduce the problem and write the regression fixture while the lead fixes the code. The lead receives the result and integrates it. |
-| Build a separate map or persistent audio pipeline | Separate chat with its own worktree | You can direct that work on its own schedule and keep follow-ups with the same owner. Coordinate shared assets and integration. |
-
-Use as many independent assignments as the milestone benefits from within Codex’s available capacity. Another chat also consumes model usage and needs its own context. A subagent is useful when the lead can handle the assignment, collect the result and verify it without you relaying messages. Reuse a useful existing chat instead of creating a duplicate.
-
-An example request is “Delegate the regression fixture to playtester and the HUD to technical_artist. Have the lead fix the reward logic, integrate the changes and replay the checkpoint route.”
+| Game design | Player rules, feedback and edge cases. |
+| Gameplay engineering | Mechanics, input, saves and simulation. |
+| Technical art | Scenes, imports, meshes, animation, audio cues, UI and visual checks. |
+| QA | Reproduce defects, maintain fixtures and run the assigned playtest stage. |
+| Performance engineering | Measure frame time, loading and memory on matched runs. |
+| Build engineering | Own setup and packaging and run the assigned build stage. |
 
 ## Isolate concurrent writers
 
 Run `python studio.py worktree hud-fix` from a Git repository with an initial commit. This creates an adjacent folder named after the project with `--hud-fix` appended on branch `studio/hud-fix`. Only committed files are included. Open that folder in its own chat. Separate external editors, output directories, temporary saves and any MCP ports. Worktrees do not isolate shared live services. Ignored .studio/local.json engine overrides and local tools may need to be provided separately.
 
-Review the change, integrate it on the lead branch and rerun the relevant checks. Preserve any unresolved work. No automatic pushes, publishing, editor writes or worktree deletion are part of this setup.
+Have owners run focused checks, then integrate on the lead branch. Keep separate editor instances where possible and designate one writer for a shared live editor, scene or binary asset. Preserve any unresolved work. No automatic pushes, publishing, editor writes or worktree deletion are part of this setup.
 
 ## Release review
 
-Run `python studio.py verify` before handoff. Use [the playtest checklist](Playtests.md) and inspect recent evidence. Package and launch the target when the milestone requires it. A successful editor check cannot establish packaged performance, game feel or release readiness. [MCP](MCP.md) · [Runner](Runner.md) · [Settings](Settings.md)
+Run one relevant check or build per integrated stage. Use `python studio.py verify --require-playtest` at playable handoff, then inspect the [playtest evidence](Playtests.md). Package and launch the target when required. The assigned QA or build owner can execute the stage. The director validates that the revision, artifact, environment and acceptance criteria match, then reruns only missing or affected checks. Record what was actually observed and any gaps. A successful editor check cannot establish packaged performance, game feel or release readiness. [MCP](MCP.md) · [Runner](Runner.md) · [Settings](Settings.md)
 
 ## Update an existing project
 
-The local updater recognizes interview files initialized from releases 1.0.0 through 1.4.0. Fresh 1.4.0 projects have the latest interview. For an older project, finish any active edits, save your work and extract the [latest template](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) outside the game folder.
+The local updater recognizes interview files initialized from previous template releases. Fresh projects include the current production workflow. For an older project, finish any active edits, save your work and extract the [latest template](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) outside the game folder.
 
 From that extracted template, ask Codex to preview the update for your game folder, or run the first command below. Replace the example path with your own. Use `python3` on macOS or Linux. Review the list before running the second command.
 
