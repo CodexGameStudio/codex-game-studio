@@ -22,6 +22,8 @@ The demo is a standalone browser game. Regular profiles contain the studio tools
 
 The director runs the commands. You answer the questions and decide when to begin.
 
+You can say **“Let AI cook”** at any point. Codex will recommend answers for the remaining decisions and show them separately from your choices. By question 10 you can hand over the rest, continue in rounds of up to three, or pause. You still approve the plan before production.
+
 Before implementation, the director walks through the full player experience, identifies missing systems and proposes features specific to your concept. You can accept, change, defer, reject or delegate each choice. The roadmap describes the complete intended game. You decide how much of it to authorize now. Playtests can expose further gaps, which the director brings back for review.
 
 | Phase | Your decisions | What the director can do |
@@ -83,3 +85,18 @@ Review the change, integrate it on the lead branch and rerun the relevant checks
 ## Release review
 
 Run `python studio.py verify` before handoff. Use [the playtest checklist](Playtests.md) and inspect recent evidence. Package and launch the target when the milestone requires it. A successful editor check cannot establish packaged performance, game feel or release readiness. [MCP](MCP.md) · [Runner](Runner.md) · [Settings](Settings.md)
+
+## Update an existing project
+
+Version 1.1.0 includes a local interview updater for projects initialized with 1.0.0 or 1.0.1. New projects already have the shorter interview. For an older project, finish any active edits, save your work and extract the [latest template](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) outside the game folder.
+
+From that extracted template, ask Codex to preview the update for your game folder, or run the first command below. Replace the example path with your own. Use `python3` on macOS or Linux. Review the list before running the second command.
+
+```sh
+python update.py "C:/Games/MyGame"
+python update.py "C:/Games/MyGame" --apply
+```
+
+The updater checks the new-game skill, this guide and the starter guide if installed. It refuses unfamiliar versions and customized files before writing. It keeps the previous copies under `.studio/backups/` and prints their location. To undo the change, copy the files there back to their matching project paths. If a conflict appears, compare the named file manually and keep your changes.
+
+Your game, `docs/Plan.md`, `docs/Project.md`, engine, approval state and settings stay in place. Open a fresh chat in the same project and say `$new-game Resume my interview.` If you have already answered enough, say `Let AI cook. Show me the remaining recommendations for review.` Production still requires your approval. The checkpoint guides the director through instructions. It is not a software counter.

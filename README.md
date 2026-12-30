@@ -32,7 +32,13 @@ We made these two browser games deliberately small so you can try each core mech
 
 [Play Driftlight](https://codexgamestudio.github.io/example/), the included puzzle game. Collect three stars and reach the lighthouse. Move with the arrow keys, WASD or touch. Press R to start over. No account or installation is needed to play.
 
+## Already have a project?
+
+[Preview the interview update](docs/Studio.md#update-an-existing-project) from a freshly downloaded template. Keep your game, answers and approval state. No need to start over.
+
 ## Start a new game
+
+You can say **“Let AI cook”** at any point. Codex will recommend answers for the remaining decisions and show them separately from your choices. By question 10 you can hand over the rest, continue in rounds of up to three, or pause. You still approve the plan before production.
 
 You need [Codex](https://openai.com/codex/) with local project access and [Python 3.11 or later](https://www.python.org/downloads/) on your PATH. Git is useful for parallel work. You can choose an engine during the interview.
 
@@ -46,7 +52,8 @@ $new-game
 I want a cozy sailing game where I guide lost boats home
 by lighting beacons on foggy islands.
 
-Interview me a few questions at a time. Suggest features that
+Ask about graphics, engine and architecture early. By question 10,
+let me delegate the rest, continue or pause. Suggest features that
 would make this a complete game. Let me choose the engine,
 art direction and team. Show me the roadmap and first playable
 milestone. Wait for my approval before building.

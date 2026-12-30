@@ -12,6 +12,8 @@ To build your own game, you'll need Codex with access to a local project and Pyt
 
 ## First chat
 
+You can say **“Let AI cook”** at any point. Codex will recommend answers for the remaining decisions and show them separately from your choices. By question 10 you can hand over the rest, continue in rounds of up to three, or pause. You still approve the plan before production.
+
 Copy this prompt and add your concept. A sentence or two is enough to begin.
 
 ```text
