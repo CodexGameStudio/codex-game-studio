@@ -6,11 +6,11 @@ To build your own game, you'll need Codex with access to a local project and Pyt
 
 ## Easiest start
 
-From the extracted template, open **Studio Launcher.cmd** on Windows or run `python3 launcher.py` on macOS or Linux. This window needs Python with Tk. Pick a parent folder outside the template, enter a new folder name and type your idea. **Create & open Codex** creates your project and requests a new desktop chat. Check the folder and trust settings, then press **Send** to start planning. If you already used the launcher, skip the manual setup below.
+1. On Windows, open **Studio Launcher.pyw** from the extracted template to use a browser tab without a terminal window. If it does not open, use **Studio Launcher.cmd**. On macOS or Linux, run `python3 launcher.py` from that folder.
+2. Choose your Codex plan and priority. Enter your idea and where you want people to play the finished game. **Help me choose** is recommended if you want an engine recommendation. You can use the suggested defaults and adjust any choices before saving.
+3. Select **Save & open Codex**. Check the project folder and review the draft. In Codex, choose an available model and reasoning level using the recommendation in Review, then press **Send**. Use the suggested chat title with Codex's rename action after the chat exists.
 
-For **Open project**, choose a trusted, initialized game folder. Select **Refresh status** to see its current phase. Your saved idea and preferences stay in the local `.studio` folder. Choosing a team proposes staffing for review. It never grants permissions.
-
-If the desktop link does not work, select **Copy prompt** and open that game folder in Codex. If Tk is unavailable, use the manual path below.
+Choose **Open project** to resume an initialized game and **Refresh brief** to check its phase. For the folder picker, use Python with Tk. You can also enter a path. If the desktop link does not open, use **Copy draft** and open the game folder in Codex yourself. [Launcher guide](docs/Launcher.md)
 
 ## Manual setup
 
@@ -20,7 +20,7 @@ If the desktop link does not work, select **Copy prompt** and open that game fol
 
 ## First chat
 
-You can say **“Let AI cook”** at any point. Codex will recommend answers for the remaining decisions and show them separately from your choices. By question 10 you can hand over the rest, continue in rounds of up to three, or pause. You still approve the plan before production.
+You can say **“Draft for me”** at any point. Codex will recommend answers for the remaining decisions and show them separately from your choices. By question 10 you can hand over the rest, continue in rounds of up to three, or pause. You still approve the plan before production.
 
 Copy this prompt and add your concept. A sentence or two is enough to begin.
 
@@ -28,8 +28,9 @@ Copy this prompt and add your concept. A sentence or two is enough to begin.
 $new-game
 
 Act as my studio director. Ask a few questions at a time and suggest
-features that fit my idea. Explain the tradeoffs and let me choose
-or delegate the engine, art direction and who should do the work.
+features that fit my idea. Ask where people should play the finished
+game before recommending an engine. Explain the tradeoffs and let
+me choose or delegate the art direction and staffing.
 
 Show me both the complete game roadmap and the first playable
 milestone. Wait for my explicit approval before building.

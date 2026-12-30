@@ -1,41 +1,43 @@
 # Studio Launcher
 
-The launcher lives in the extracted template. It creates local projects without editing global Codex settings. Projects keep their own workflow files. Keep the template separate from your game.
+## Start in one tab
 
-## Your first project
+1. Extract the template and install Python 3.11 or later. On Windows, open **Studio Launcher.pyw** to use the setup in your browser without a terminal window. Use **Studio Launcher.cmd** if the file association does not work. On macOS or Linux, run `python3 launcher.py` from the template folder. Python with Tk is needed for the native folder picker. You can enter the folder path yourself.
+2. In **Preferences**, select your Codex plan and what you care about most. Pick **Unknown** if you are unsure which account is active. Review the recommendations before applying a preset. The plan selection stays in the tab. The launcher never needs your account credentials.
+3. In **Game**, add a name, a parent folder outside the template and the idea. Select where people should play the finished game. Keep **Help me choose** if you want the director to recommend an engine from the full brief. Check the team and interview choices. Open the advanced settings for reasoning guidance, Fast mode advice and playtest evidence. Use the **?** controls to see what each choice changes.
+4. In **Review**, check the recommendations and their reasons. **Save & open Codex** saves the project and opens a draft in the desktop app. Verify the active folder, choose an available model and effort in Codex, then send. Choose **Save only** if you want to stop there. The review also offers a draft to copy if the app link does not work. The [online setup](https://codexgamestudio.github.io/site/setup.html) prepares a prompt and recommendations for copying. Local project creation uses the extracted launcher.
 
-1. Install Python 3.11 or later with Tk. On Windows open **Studio Launcher.cmd**. On macOS or Linux run `python3 launcher.py`. Without Tk, use **New Project.cmd** or the [manual instructions](../START%20HERE.md).
-2. Enter a new folder name, choose the parent folder and describe the game. Use **Browse** to change the location. An existing folder is never replaced.
-3. Choose **Create & open Codex**. Check the project path, review any trust prompts and press **Send**. **Create only** saves the choices without opening a chat. To resume, use **Open project** in the launcher and select the initialized game folder.
+For an existing project, choose **Open project** and select its game folder. **Refresh brief** shows its current status. During review or production, keep the approved scope, engine and staffing. Request changes to those decisions in chat. Launcher settings inform the draft and never authorize production.
 
-The [desktop chat link](https://learn.chatgpt.com/docs/reference/commands) carries the full folder path and draft message to your OS protocol handler. Do not include secrets. A long draft is saved under `.studio/` with a short reference in the message. If the app or link handler is unavailable, use **Copy prompt** and open the folder manually. Review project files before trusting a folder.
+## Choose how to work
 
-| Setting | What to choose |
+| Priority | Suggested starting point |
 | --- | --- |
-| Interview | Guided offers a handoff by question 10. Quick asks for up to three decisions. Let AI cook delegates remaining design choices for review. |
-| Engine | Help me choose asks for a recommendation. Engine selections are preferences until approved. |
-| Team | Specialists as needed is the default. One chat avoids delegation. Departments proposes persistent owners. Hybrid combines those owners with temporary specialists. All delegation follows approved scope and available capacity. |
-| Reasoning | Match the task keeps routine edits direct and prioritizes difficult decisions. Extra risk review requests alternatives and edge cases. Follow my settings avoids suggesting reasoning changes. |
-| Fast mode advice | When it helps asks for advice if response latency matters. During iteration focuses on repeated interactive edits. No suggestions suppresses speed advice. |
-| Playtest evidence | Playable milestones directs the lead to use strict verification for playable handoffs. Every verification also enforces it for both full verification commands in 1.3 projects after saving in the launcher. |
-| First goal | Playable loop for controls and rules, visual prototype for art direction, technical prototype for risky systems. |
-| Reports | Concise for short updates or Explain as we go for guidance. |
+| Balanced | Use specialists when independent work benefits from parallel execution or separate review. Handle routine changes directly. |
+| Speed | Use the short interview. Consider Fast only if it is available and waiting for model output is slowing the task. |
+| Quality | Ask the director to review risks and tradeoffs more deeply. Keep visual checks and gameplay tests. |
+| Full review | Require playtest evidence on full verification. Inspect the changes and the game itself before accepting a milestone. |
+| Save usage | Start with one chat. Reuse the project brief and existing evidence. Keep necessary tests. |
 
-The launcher stores preferences and your idea locally in `.studio/`. These choices inform the draft. They do not set model, effort, spending or approval permissions. During review or production, report style and the three production preferences remain adjustable. Engine, first goal, team and interview changes need a revised proposal. Request design changes in chat. Older projects can use the external launcher without replacing their scripts. The interview updater covers interview files only. The commands below require a project initialized with 1.2.
+Team selection is a staffing proposal. **One chat** keeps work with the director. **Specialists as needed** adds help for independent implementation or review. **Departments** can make sense for ongoing responsibilities. **Hybrid** combines ongoing owners with specialists for individual tasks. Codex controls available capacity and the template adds no extra concurrency ceiling.
 
-## How the defaults work
+**Help me choose** is recommended for beginners. The director first learns the release target, gameplay, expected visuals and constraints. Then it compares suitable engines and explains a first test. A web demo can be useful for a project aimed at Steam, but the desired final release determines the engine recommendation.
 
-For a typo, use one owner and check the changed text. For a difficult save migration, reason through compatibility, test old saves and consider an independent corruption test. For a new arena, the director can assign independent art and gameplay work while retaining one scene writer. Keep existing owners when context matters. A second chat has its own context and coordination costs.
+Subscription and priority affect the advice you see. Fast and Ultrafast may use more allowance or credits, with availability depending on plan, model and permissions. Check the usage information in your own Codex account. If you use an API key, check API billing for your account. Local setup and copying a prompt use no model calls. Sending a message starts Codex usage. [Codex plan guide](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) · [Speed and usage](https://learn.chatgpt.com/docs/agent-configuration/speed) · [API pricing](https://openai.com/api/pricing/)
 
-The template sets no artificial concurrency ceiling, model, effort level or speed tier. These preferences guide decisions in chat. They cannot switch runtime settings, guarantee a particular agent count or override platform limits. Review suggestions before changing Codex settings. No token or time savings are assumed.
+## Before you send
 
-The website creates a prompt only. Saving settings in the desktop launcher writes project-local preferences. A 1.2 project retains its five original settings, including any saved One chat selection. Its older runner cannot enforce new evidence preferences. The 1.3 launcher can still include them in the draft. Approval, spending and publishing remain separate decisions.
+Use the model and reasoning control below the composer. If you see a Power slider, open **Advanced** for available controls. Start with the suggested setting when it appears in your account. Higher effort is useful for hard architecture, difficult failures and risky changes. Routine work can use the default effort. Set speed and effort yourself. The launcher only recommends them. [Codex models and reasoning](https://learn.chatgpt.com/docs/models?surface=app)
+
+The documented desktop link opens the workspace and places the prompt in the composer. It does not support setting the chat title or model and does not send the draft. Copy the suggested title from Review and use the chat's rename action after it exists. If the desktop link is unavailable, use **Copy draft**, open the game folder in Codex and paste it. [Codex desktop commands and links](https://learn.chatgpt.com/docs/reference/commands)
+
+Copy the optional personalization text if you want the same working style in other chats. Keep game-specific facts and decisions with the project. Model access and effort stay in Codex. [Personalization](https://learn.chatgpt.com/docs/personalize) · [Organizing related chats in projects](https://learn.chatgpt.com/docs/projects)
 
 ## Handoffs and coordination
 
-Use **Refresh status** or ask Codex to run `python studio.py brief`. It reports phase, engine, saved preferences, project model overrides when present, the first ten active claims and past checks. It reads local files, not live agent activity. A project override warning describes file settings, not a running session.
+Ask Codex to run `python studio.py brief` for phase, engine, saved preferences, project model overrides, active claims and past checks. This reads the project's files. A project override warning describes file settings and may differ from the current chat selection.
 
-For parallel work the director uses the lead checkout as the shared record. For example:
+For parallel work, use the lead checkout as the shared record.
 
 ```sh
 python studio.py claim camera-pan gameplay
@@ -43,12 +45,12 @@ python studio.py tasks
 python studio.py release camera-pan gameplay
 ```
 
-The local database accepts one owner per task name. A second simultaneous claim with that name fails. Match the owner to release it after integration, verification or cancellation. The board cannot detect equivalent tasks with different names or coordinate separate clones. If a chat stops, check its work before releasing the claim.
+One task name can have one owner. The board rejects a second claim under that name. Release the claim after integration, verification or cancellation. The board cannot detect equivalent tasks under different names or coordinate separate clones.
 
 ## Quality and measurement
 
-Use `python studio.py verify --require-playtest` for playable milestones. It stops if the verify pipeline omits playtest or the step has no required evidence. Normal verification checks the declared outputs. A screenshot alone cannot establish correct gameplay. Inspect the route and a failure case.
+Use `python studio.py verify --require-playtest` at playable handoffs. It requires a playtest step with declared evidence. Choose **Every verification** to enforce this on full verification in supported project runners. Older projects keep their existing scripts. Use a focused check during iteration, inspect actual gameplay and report what was tested and what remains uncertain. A screenshot alone cannot establish gameplay correctness.
 
-After running Driftlight verification in the template, compare `python studio.py latest` with `python studio.py latest --short`. A sample passing report took 213 tokens in full and 43 in short form using o200k_base. Timings and identifiers vary. The short form omits paths and details. Inspect the full report when diagnosing failures. This measures those two texts only. It does not measure overall session cost, time or quality.
+After verifying Driftlight, compare `python studio.py latest` and `python studio.py latest --short`. A passing sample measured 213 and 43 tokens using the o200k_base tokenizer. That comparison covers only those report texts. To repeat it, install the optional tiktoken package in a separate environment and run `python tests/measure_report.py`.
 
-To repeat the comparison, install the optional tiktoken package in a separate environment and run `python tests/measure_report.py` after verification. The launcher and project tools do not require it.
+The layout groups related choices into stages, shows important guidance near each control and provides a final review. [GOV.UK form structure](https://www.gov.uk/service-manual/design/form-structure) · [GOV.UK check answers](https://design-system.service.gov.uk/patterns/check-answers/) · [W3C form guidance](https://www.w3.org/WAI/tutorials/forms/) · [W3C hover and focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus)

@@ -6,7 +6,7 @@
 
 **Describe your game. Open a ready-to-review Codex chat. Keep control of the build.**
 
-[**Get the template**](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) · [**Build a prompt**](https://codexgamestudio.github.io/#start) · [**Play the demos**](https://codexgamestudio.github.io/arcade/) · [**Read the guide**](START%20HERE.md)
+[**Get the template**](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) · [**Build a prompt**](https://codexgamestudio.github.io/site/setup.html) · [**Play the demos**](https://codexgamestudio.github.io/arcade/) · [**Read the guide**](START%20HERE.md)
 
 [![Studio checks](https://github.com/CodexGameStudio/codex-game-studio/actions/workflows/studio-tests.yml/badge.svg)](https://github.com/CodexGameStudio/codex-game-studio/actions/workflows/studio-tests.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-89dfc9)](LICENSE)
@@ -19,11 +19,12 @@ This independent community template runs on your computer. You can direct a game
 
 ## Start with the launcher
 
-1. [Download the ZIP](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) and extract it. You need Codex and Python 3.11+ with Tk.
-2. On Windows double-click **Studio Launcher.cmd**. On macOS or Linux run `python3 launcher.py` in the extracted template. Name the game folder and describe your idea.
-3. Choose **Create & open Codex**. Check the project, review the draft and press **Send**. If the desktop link is unavailable, use **Copy prompt** and open the game folder manually. [Setup and alternatives](START%20HERE.md)
+1. [Download the ZIP](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) and extract it. You need Codex and Python 3.11 or later.
+2. On Windows, open **Studio Launcher.pyw** to use the setup in one browser tab without a terminal window. Use **Studio Launcher.cmd** if it does not open. On macOS or Linux, run `python3 launcher.py` in the extracted template. Python with Tk enables the native folder picker.
+3. Choose your Codex plan and priority, then describe the game and its intended release. **Help me choose** asks the director to recommend an engine after learning what the full game needs.
+4. In Review, select **Save & open Codex**. Check the project and draft. Choose an available model and reasoning level in Codex, then press **Send**. If the desktop link is unavailable, use **Copy draft** and open the game folder manually. [Setup and alternatives](START%20HERE.md)
 
-Customize interview style, engine, team, first goal, reports, reasoning guidance, Fast mode advice and playtest requirements. **Quick** asks for up to three decisions. **Let AI cook** requests a proposal immediately. You approve the plan before production.
+Review shows why the settings were recommended. You can change the team, interview and milestone choices before saving. **Quick** asks up to three decisions. **Draft for me** requests a proposal immediately. You approve the plan before production.
 
 ## Production defaults
 
@@ -38,7 +39,7 @@ Handle routine changes directly. Invest more reasoning in difficult architecture
 | Reading long reports repeatedly | Shows the latest results, gaps and outstanding assignments in a short handoff. Full evidence stays local. |
 | A build passed, but did anyone play? | Strict verification requires a playtest step and nonempty evidence. You still review what the test proves. |
 
-[See the checks and token measurement](docs/Launcher.md) · [Customize a prompt online](https://codexgamestudio.github.io/#start)
+[See the checks and token measurement](docs/Launcher.md) · [Customize a prompt online](https://codexgamestudio.github.io/site/setup.html)
 
 ## [Play the showcase](https://codexgamestudio.github.io/arcade/)
 
@@ -57,7 +58,7 @@ We made these two browser games deliberately small so you can try each core mech
 
 ## Already have a project?
 
-Choose **Open project** in the extracted launcher to resume an initialized project. Opening it does not replace its scripts. [Preview the interview update](docs/Studio.md#update-an-existing-project) for older 1.0 projects. For a game without studio tools, [adopt the workflow](docs/Studio.md#adopt-an-existing-game).
+Choose **Open project** in the extracted launcher to resume an initialized project. Opening it does not replace its scripts. [Preview the interview update](docs/Studio.md#update-an-existing-project) for existing projects. For a game without studio tools, [adopt the workflow](docs/Studio.md#adopt-an-existing-game).
 
 ## What you get
 
