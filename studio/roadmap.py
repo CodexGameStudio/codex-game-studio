@@ -44,7 +44,7 @@ class Roadmap:
                     f"{len(self.features)} features covered across {len(self.milestones)} milestones."
                 ]
                 + [
-                    f"{key} | {milestone.name} | {len(milestone.features)} features"
+                    f"{key} | {milestone.name} | Features: {len(milestone.features)}"
                     for key, milestone in self.milestones.items()
                 ]
             )
