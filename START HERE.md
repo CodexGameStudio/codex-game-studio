@@ -7,8 +7,8 @@ To build your own game, you'll need Codex with access to a local project and Pyt
 ## Easiest start
 
 1. On Windows, open **Studio Launcher.pyw** from the extracted template to use a browser tab without a terminal window. If it does not open, use **Studio Launcher.cmd**. On macOS or Linux, run `python3 launcher.py` from that folder.
-2. Choose your Codex plan and priority. Enter your idea and where you want people to play the finished game. **Help me choose** is recommended if you want an engine recommendation. You can use the suggested defaults and adjust any choices before saving.
-3. Select **Save & open Codex**. Check the project folder and review the draft. In Codex, choose an available model and reasoning level using the recommendation in Review, then press **Send**. Use the suggested chat title with Codex's rename action after the chat exists.
+2. In **Game**, add a name and a game idea. Select an engine or keep **Help me choose**. The launcher asks for a release destination when recommending an engine. The Director uses the full game requirements to make that recommendation. Use the gear for optional **Settings**, including Codex plan guidance, team, interview and the first build.
+3. In **Review**, select **Save & open Codex**. Check the project folder and review the draft. In Codex, choose an available model and reasoning level using the recommendation in Review, then press **Send**. Use the suggested chat title with Codex's rename action after the chat exists.
 
 Choose **Open project** to resume an initialized game and **Refresh brief** to check its phase. For the folder picker, use Python with Tk. You can also enter a path. If the desktop link does not open, use **Copy draft** and open the game folder in Codex yourself. [Launcher guide](docs/Launcher.md)
 
@@ -32,14 +32,17 @@ features that fit my idea. Ask where people should play the finished
 game before recommending an engine. Explain the tradeoffs and let
 me choose or delegate the art direction and staffing.
 
-Show me both the complete game roadmap and the first playable
-milestone. Wait for my explicit approval before building.
+Write the game bible in docs/Plan.md. Name the approved features
+and match them to meaningful M0 through M100 checkpoints with
+acceptance and exit tests. Use only IDs the game needs. Recommend
+the first build from the biggest remaining risk. Wait for my
+explicit approval before building.
 
 [Paste your game concept here]
 ```
 
 ## Review and approve
 
-Codex records decisions in `docs/Plan.md`. You can ask for revisions, pause, or approve the plan and authorize production in plain language. To resume the interview, open the same game folder and say `$new-game Resume my interview.`
+Review the full game bible, named features, checkpoint coverage and first build in `docs/Plan.md`. In a new game folder, `python studio.py roadmap` checks coverage. Append a listed checkpoint ID such as `M25` to focus on that checkpoint. You can ask for revisions, pause, or approve the plan and authorize production in plain language. To resume the interview, open the same game folder and say `$new-game Resume my interview.`
 
 After approval, Codex sets up the chosen tools in the game folder, implements the agreed milestone and runs the tests for that game. Review the evidence and try the build before expanding the scope. [Studio workflow](docs/Studio.md) · [Codex settings](docs/Settings.md)

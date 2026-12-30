@@ -21,14 +21,16 @@ This independent community template runs on your computer. You can direct a game
 
 1. [Download the ZIP](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) and extract it. You need Codex and Python 3.11 or later.
 2. On Windows, open **Studio Launcher.pyw** to use the setup in one browser tab without a terminal window. Use **Studio Launcher.cmd** if it does not open. On macOS or Linux, run `python3 launcher.py` in the extracted template. Python with Tk enables the native folder picker.
-3. Choose your Codex plan and priority, then describe the game and its intended release. **Help me choose** asks the director to recommend an engine after learning what the full game needs.
+3. In **Game**, name and describe the game, then choose the engine. If you select **Help me choose**, tell the director where players should be able to run the finished game. The director interviews you before recommending an engine.
 4. In Review, select **Save & open Codex**. Check the project and draft. Choose an available model and reasoning level in Codex, then press **Send**. If the desktop link is unavailable, use **Copy draft** and open the game folder manually. [Setup and alternatives](START%20HERE.md)
 
-Review shows why the settings were recommended. You can change the team, interview and milestone choices before saving. **Quick** asks up to three decisions. **Draft for me** requests a proposal immediately. You approve the plan before production.
+Use the **Settings** gear for optional changes. Choose your Codex plan for usage guidance or adjust the team, interview, reasoning, Fast advice, verification and first build. **Quick** asks up to three decisions. **Draft for me** requests a proposal. You approve the plan before production.
 
 ## Production defaults
 
-Handle routine changes directly. Invest more reasoning in difficult architecture and failures. Use approved parallel specialists when they shorten delivery or test a distinct risk. Keep required tests and visual checks. The template leaves the model, reasoning level, speed and concurrency limits to Codex. The launcher offers guidance for the director and an optional enforced playtest requirement. [See exactly what each setting does](docs/Launcher.md).
+The **Director** owns the plan, assignments, integration and your updates. After approval, persistent department chats hold recurring work. The Director opens separate worker chats when an independent task benefits from its own context. Departments never delegate. The Director can opt into native subagents. The template sets no concurrency cap or automatic Fast mode. Reasoning and testing follow the work. [See exactly what each setting does](docs/Launcher.md).
+
+The game bible in `docs/Plan.md` describes the full intended game. It names approved features and maps them to meaningful roadmap checkpoints from **M0** through **M100**, with gaps allowed. Each checkpoint has acceptance and exit tests. The first build proves the biggest remaining risk. New game folders can use `python studio.py roadmap` to check feature coverage, or append a checkpoint ID such as `M25` if that checkpoint exists.
 
 ## What the studio adds to a regular chat
 
@@ -58,14 +60,14 @@ We made these two browser games deliberately small so you can try each core mech
 
 ## Already have a project?
 
-Choose **Open project** in the extracted launcher to resume an initialized project. Opening it does not replace its scripts. [Preview the interview update](docs/Studio.md#update-an-existing-project) for existing projects. For a game without studio tools, [adopt the workflow](docs/Studio.md#adopt-an-existing-game).
+Choose **Open project** in the extracted launcher to resume an initialized project. Existing game folders keep their runner. [Preview the interview and guide update](docs/Studio.md#update-an-existing-project) with `update.py`. For a game without studio tools, [adopt the workflow](docs/Studio.md#adopt-an-existing-game).
 
 ## What you get
 
 | Tool | How it helps |
 | --- | --- |
 | [Five Codex skills](.agents/skills/) | `$new-game`, `$engine-setup`, `$game-slice`, `$verify-gameplay` and `$verify-milestone` take you from the interview to release checks. |
-| [Six specialist roles](.codex/agents/) | Design, gameplay engineering, technical art, playtesting, performance and builds. Choose a single chat, temporary specialists or departments where supported. |
+| [Six specialist roles](.codex/agents/) | Design, gameplay engineering, technical art, playtesting, performance and builds. Give the Director role instructions for implementation and review. |
 | [Engine profiles](docs/Engines.md) | Unity, Godot, Unreal Engine and web projects, plus Blender asset checks and a custom command profile for other engines. |
 | [MCP connections](docs/MCP.md) | Read local reports and screenshots. Connect optional editor and asset tools when the game needs them. |
 | [Automated checks](docs/Runner.md) | Ask Codex to configure real game tests, run them and show the results. Each project needs its own acceptance cases. |
