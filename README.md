@@ -6,7 +6,7 @@
 
 **Make a game in plain English. You direct the design. Codex handles the code.**
 
-[**Get the template**](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) · [**Build a prompt**](https://codexgamestudio.github.io/#start) · [**Play Driftlight**](https://codexgamestudio.github.io/example/) · [**Read the guide**](START%20HERE.md)
+[**Get the template**](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) · [**Build a prompt**](https://codexgamestudio.github.io/#start) · [**Play the demos**](https://codexgamestudio.github.io/arcade/) · [**Read the guide**](START%20HERE.md)
 
 [![Studio checks](https://github.com/CodexGameStudio/codex-game-studio/actions/workflows/studio-tests.yml/badge.svg)](https://github.com/CodexGameStudio/codex-game-studio/actions/workflows/studio-tests.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-89dfc9)](LICENSE)
@@ -17,7 +17,18 @@ Start with a single idea. Codex interviews you about the player, rules, look, so
 
 This independent community template runs on your computer. You can direct a game without writing code yourself. You’ll still need to make choices, approve tool access, install any required editor and play the results.
 
-## Try it in your browser
+## [Play the showcase](https://codexgamestudio.github.io/arcade/)
+
+We made these two browser games deliberately small so you can try each core mechanic in a single round. The [arcade](https://codexgamestudio.github.io/arcade/) includes short gameplay clips. Use a desktop keyboard to play.
+
+| [Afterburn · 3D racing](https://codexgamestudio.github.io/arcade/afterburn.html) | [Last Ember · 2D fighting](https://codexgamestudio.github.io/arcade/ember.html) |
+| --- | --- |
+| [![Hovercraft approaching a neon gate](https://codexgamestudio.github.io/arcade/afterburn.jpg)](https://codexgamestudio.github.io/arcade/afterburn.html) | [![Samurai landing a combo](https://codexgamestudio.github.io/arcade/ember.jpg)](https://codexgamestudio.github.io/arcade/ember.html) |
+| Steer through eight of twelve gates as the track speeds up. | Chain sword strikes, launch a diving attack or parry and counter. |
+
+**What the workflow adds.** When the first duel felt slow, we expanded the combat and tested two ways to win. For a larger project, you can plan multiple playable milestones, assign specialist roles, connect editor tools and run project-specific tests after each change. See the [studio workflow](docs/Studio.md) and [engine profiles](docs/Engines.md) for Unity, Godot, Unreal, web and Blender support.
+
+### Included in the template
 
 [Play Driftlight](https://codexgamestudio.github.io/example/), the included puzzle game. Collect three stars and reach the lighthouse. Move with the arrow keys, WASD or touch. Press R to start over. No account or installation is needed to play.
 
