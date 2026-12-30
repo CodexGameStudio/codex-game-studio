@@ -23,9 +23,10 @@ OPTIONS = {
         for key in ("Help me choose", "Unity", "Godot", "Unreal Engine", "Web", "Other")
     },
     "Team": {
-        "One chat": "Keep implementation in one chat without delegation.",
-        "Specialists as needed": "Propose specialists only for independent work with a clear payoff.",
-        "Departments": "Propose persistent departments, ownership and permissions for review.",
+        "Specialists as needed": "Handle simple tasks directly. Propose parallel specialists only for independent work that shortens delivery or catches a distinct risk. No studio concurrency cap.",
+        "One chat": "Work in one chat without delegation.",
+        "Departments": "Propose persistent departments for recurring work. Confirm chat creation and assignment permissions.",
+        "Hybrid": "Propose departments for ongoing ownership and temporary specialists for independent tasks. Confirm permissions.",
     },
     "First goal": {
         "Playable loop": "First prove one playable loop with a failure and retry.",
@@ -37,6 +38,26 @@ OPTIONS = {
         "Explain as we go": "Explain each milestone and test result in beginner-friendly language.",
     },
 }
+# Preserve the five-field file format used by 1.2 launchers and game scripts.
+BASE_KEYS = tuple(OPTIONS)
+TUNING = {
+    "Reasoning": {
+        "Match the task": "Keep routine changes direct. Reason deeply about risky design, correctness or repeated failures.",
+        "Extra risk review": "Review edge cases and alternatives before high-impact or hard-to-reverse changes.",
+        "Follow my settings": "Use my selected reasoning settings without suggesting changes.",
+    },
+    "Fast mode advice": {
+        "When it helps": "Suggest Fast only when model response time delays useful work, never to speed up external builds.",
+        "During iteration": "Suggest Fast during repeated interactive edits if available and useful.",
+        "No suggestions": "Do not suggest speed changes.",
+    },
+    "Playtest evidence": {
+        "Playable milestones": "Require a playtest with evidence for playable milestones.",
+        "Every verification": "Require a playtest with evidence on every full verification. Use focused checks during iteration.",
+    },
+}
+OPTIONS.update(TUNING)
+EDITABLE = ("Reports", *TUNING)
 DEFAULTS = {key: next(iter(values)) for key, values in OPTIONS.items()}
 
 
@@ -52,19 +73,25 @@ def local(root, filename):
 
 
 def preferences(root):
-    path = local(root, "preferences.json")
-    if not path.exists():
-        return {}
-    data = json.loads(path.read_text(encoding="utf8"))
-    if (
-        not isinstance(data, dict)
-        or data.keys() != OPTIONS.keys()
-        or any(not isinstance(v, str) or v not in OPTIONS[k] for k, v in data.items())
-    ):
-        raise ConfigError(
-            "Unknown studio preferences. Keep a copy and check the launcher version."
-        )
-    return data
+    saved = {}
+    for filename, keys in [
+        ("preferences.json", BASE_KEYS),
+        ("production.json", TUNING),
+    ]:
+        path = local(root, filename)
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf8"))
+        if (
+            not isinstance(data, dict)
+            or set(data) != set(keys)
+            or any(
+                not isinstance(v, str) or v not in OPTIONS[k] for k, v in data.items()
+            )
+        ):
+            raise ConfigError("Unknown studio preferences. Check the launcher version.")
+        saved.update(data)
+    return {**DEFAULTS, **saved} if saved else {}
 
 
 def save_preferences(root, choices):
@@ -75,29 +102,32 @@ def save_preferences(root, choices):
         v not in OPTIONS[k] for k, v in choices.items()
     ):
         raise ConfigError("Select one option for each setting.")
-    path = local(root, "preferences.json")
-    path.parent.mkdir(exist_ok=True)
-    write_json(path, choices)
+    for filename, keys in [
+        ("preferences.json", BASE_KEYS),
+        ("production.json", TUNING),
+    ]:
+        path = local(root, filename)
+        path.parent.mkdir(exist_ok=True)
+        write_json(path, {k: choices[k] for k in keys})
 
 
 def prompt(choices, concept, phase):
+    guidance = " ".join(OPTIONS[k][choices[k]] for k in EDITABLE)
     if phase == "review":
         return (
-            "$new-game Resume my pending review. Preserve my plan and answers. "
-            "Discuss any requested changes before revising. Wait for explicit approval. "
-            + OPTIONS["Reports"][choices["Reports"]]
+            "$new-game Resume my pending review. Keep my answers. Discuss revisions before making changes. Wait for explicit approval. "
+            + guidance
         )
     if phase == "production":
         return (
-            "Read the current studio brief and approved milestone. Summarize the next "
-            "unclaimed task and latest checks. Ask before changing approved scope or staffing. "
-            + OPTIONS["Reports"][choices["Reports"]]
+            "Read the current studio brief and approved milestone. Follow approved staffing. "
+            "Respect my model and speed settings. Report only verified results and flag gaps. "
+            + guidance
         )
     return (
         "$new-game\n"
         + " ".join(opts[choices[k]] for k, opts in OPTIONS.items())
-        + " Preserve my existing answers. Separate my choices from recommendations. "
-        "Wait for explicit plan approval before building.\n\n"
+        + " Keep my answers. Separate choices from recommendations. Wait for explicit approval before building.\n\n"
         + (concept.strip() or "Resume my interview or ask for my game idea.")
     )
 
@@ -154,7 +184,9 @@ def report_summary(root):
     rows = [
         f"Last run {report.get('run_id', '?')} | {report.get('target')} {report.get('status')}"
     ]
-    for s in steps[:6]:
+    # Failures must stay visible even if a pipeline has more than six steps.
+    visible = sorted(steps, key=lambda step: step.get("status") == "passed")[:6]
+    for s in visible:
         reason = " ".join(str(s.get("reason", "")).split())[:150]
         rows.append(
             f"{s.get('name')} {s.get('status')} {s.get('elapsed_sec', '?')}s {reason}".strip()
@@ -166,6 +198,8 @@ def report_summary(root):
         rows.append("Latest run is not a passing full verification.")
     if "playtest" not in passed:
         rows.append("No passing playtest recorded in this run.")
+    elif not any(s.get("name") == "playtest" and s.get("evidence") for s in steps):
+        rows.append("Playtest has no recorded evidence.")
     if not any(s.get("evidence") for s in steps):
         rows.append("No evidence files recorded.")
     else:
@@ -185,6 +219,9 @@ def project_overrides(root):
         (config, "model_reasoning_effort", "effort"),
         (agents, "default_subagent_model", "agent model"),
         (agents, "default_subagent_reasoning_effort", "agent effort"),
+        (agents, "max_concurrent_threads_per_session", "session limit"),
+        (agents, "max_threads", "thread limit"),
+        (config, "service_tier", "service tier"),
     ]
     return [
         f"{label}={group[key]}"
@@ -203,9 +240,15 @@ def brief(root):
     pins = project_overrides(root)
     if pins:
         rows.append("Project overrides: " + ", ".join(pins))
-    prefs = preferences(root)
+    prefs = preferences(root) or (
+        DEFAULTS
+        if cfg.get("workspace") == "project" and phase == "questionnaire"
+        else {}
+    )
     if prefs:
-        rows.append("Preferences only: " + " / ".join(prefs[k] for k in OPTIONS))
+        rows.append("Preferences: " + " / ".join(prefs[k] for k in OPTIONS))
+        if phase == "production":
+            rows.extend(TUNING[k][prefs[k]] for k in TUNING if prefs[k] != DEFAULTS[k])
     if phase != "production":
         rows.append(
             "Paused. Resume $new-game in this folder. Keep existing decisions in docs/Plan.md."

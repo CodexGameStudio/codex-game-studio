@@ -12,6 +12,7 @@ from urllib.parse import quote, urlencode
 
 from studio.desk import (
     DEFAULTS,
+    EDITABLE,
     OPTIONS,
     brief,
     local,
@@ -164,7 +165,7 @@ def main():
     def choices():
         return {k: v.get() for k, v in fields.items()}
 
-    label("CODEX GAME STUDIO     /     1.2", 0, color=mint)
+    label("CODEX GAME STUDIO     /     1.3", 0, color=mint)
     heading = label("Start a game", 1, span=1, size=20)
 
     def entry(var, row, col):
@@ -208,30 +209,34 @@ def main():
         relief="flat",
     )
     idea.grid(row=6, column=0, columnspan=2, sticky="ew", padx=5)
+    widgets = {}
     for i, (key, options) in enumerate(OPTIONS.items()):
         r = 7 + (i // 2) * 2
         label(key, r, i % 2, 1)
         w = ttk.Combobox(
             box, values=list(options), state="readonly", textvariable=fields[key]
         )
+        widgets[key] = w
         w.grid(row=r + 1, column=i % 2, sticky="ew", padx=5)
         w.bind("<MouseWheel>", lambda e: "break")
+
+    label("Model and speed stay in Codex.", 15, span=1, color=mint)
 
     def defaults():
         phase = load(state["game"]).get("phase") if state["game"] else "questionnaire"
         for k, v in DEFAULTS.items():
-            if phase == "questionnaire" or k == "Reports":
+            if phase == "questionnaire" or k in EDITABLE:
                 fields[k].set(v)
 
     ttk.Button(box, text="Restore defaults", command=defaults).grid(
-        row=12, column=1, sticky="ew", padx=5
+        row=15, column=1, sticky="ew", padx=5
     )
     note = label(
         "Idea and preferences save locally. Review your draft in Codex before sending.",
-        13,
+        16,
         color="#bac2dc",
     )
-    status = label("", 15, color=mint)
+    status = label("", 18, color=mint)
 
     def draft():
         game = state["game"]
@@ -288,26 +293,32 @@ def main():
         pick.config(text="Refresh status", command=protect(refresh))
         start.config(text="Save & open Codex")
         save.config(text="Save preferences")
-        for widget in box.winfo_children():
-            if isinstance(widget, ttk.Combobox):
-                widget.configure(
-                    state="readonly"
-                    if cfg.get("phase") == "questionnaire"
-                    or widget.cget("textvariable") == str(fields["Reports"])
-                    else "disabled"
-                )
+        for key, widget in widgets.items():
+            widget.configure(
+                state="readonly"
+                if cfg.get("phase") == "questionnaire" or key in EDITABLE
+                else "disabled"
+            )
+        if not (game / "studio/desk.py").exists() or "Every verification" not in (
+            game / "studio/desk.py"
+        ).read_text(encoding="utf8"):
+            note.config(
+                text="Older project. Playtest choices are prompt instructions only."
+            )
+        else:
+            note.config(
+                text="Reasoning and speed are guidance. Review your draft before sending."
+            )
         if cfg.get("phase") != "questionnaire":
             idea.grid_remove()
             info.config(
                 text="You can request changes in chat. Existing approvals and engine settings stay in place."
             )
-            note.config(
-                text="Use these preferences for future planning. Review existing decisions with your director."
-            )
+
         else:
             idea.grid()
             info.config(text="Your game idea · saved locally in .studio")
-            note.config(text="Review the new chat in Codex and press Send.")
+
         refresh()
 
     def choose():
@@ -360,9 +371,9 @@ def main():
         style="Start.TButton",
         command=protect(lambda: commit(True)),
     )
-    start.grid(row=14, column=0, sticky="ew", padx=5, pady=8)
+    start.grid(row=17, column=0, sticky="ew", padx=5, pady=8)
     actions = tk.Frame(box, bg=dark)
-    actions.grid(row=14, column=1, sticky="ew", padx=5)
+    actions.grid(row=17, column=1, sticky="ew", padx=5)
     save = ttk.Button(
         actions, text="Create only", command=protect(lambda: commit(False))
     )

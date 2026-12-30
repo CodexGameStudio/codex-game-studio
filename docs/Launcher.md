@@ -14,11 +14,22 @@ The [desktop chat link](https://learn.chatgpt.com/docs/reference/commands) carri
 | --- | --- |
 | Interview | Guided offers a handoff by question 10. Quick asks for up to three decisions. Let AI cook delegates remaining design choices for review. |
 | Engine | Help me choose asks for a recommendation. Engine selections are preferences until approved. |
-| Team | One chat for simple work. Specialists for independent tasks. Departments for long-running responsibilities. Availability and authorization still apply. |
+| Team | Specialists as needed is the default. One chat avoids delegation. Departments proposes persistent owners. Hybrid combines those owners with temporary specialists. All delegation follows approved scope and available capacity. |
+| Reasoning | Match the task keeps routine edits direct and prioritizes difficult decisions. Extra risk review requests alternatives and edge cases. Follow my settings avoids suggesting reasoning changes. |
+| Fast mode advice | When it helps asks for advice if response latency matters. During iteration focuses on repeated interactive edits. No suggestions suppresses speed advice. |
+| Playtest evidence | Playable milestones directs the lead to use strict verification for playable handoffs. Every verification also enforces it for both full verification commands in 1.3 projects after saving in the launcher. |
 | First goal | Playable loop for controls and rules, visual prototype for art direction, technical prototype for risky systems. |
 | Reports | Concise for short updates or Explain as we go for guidance. |
 
-The launcher stores preferences and your idea locally in `.studio/`. These choices inform the draft. They do not set model, effort, spending or approval permissions. During review or production only report style is adjustable. Request design changes in chat. Older projects can use the external launcher without replacing their scripts. The interview updater covers interview files only. The commands below require a project initialized with 1.2.
+The launcher stores preferences and your idea locally in `.studio/`. These choices inform the draft. They do not set model, effort, spending or approval permissions. During review or production, report style and the three production preferences remain adjustable. Engine, first goal, team and interview changes need a revised proposal. Request design changes in chat. Older projects can use the external launcher without replacing their scripts. The interview updater covers interview files only. The commands below require a project initialized with 1.2.
+
+## How the defaults work
+
+For a typo, use one owner and check the changed text. For a difficult save migration, reason through compatibility, test old saves and consider an independent corruption test. For a new arena, the director can assign independent art and gameplay work while retaining one scene writer. Keep existing owners when context matters. A second chat has its own context and coordination costs.
+
+The template sets no artificial concurrency ceiling, model, effort level or speed tier. These preferences guide decisions in chat. They cannot switch runtime settings, guarantee a particular agent count or override platform limits. Review suggestions before changing Codex settings. No token or time savings are assumed.
+
+The website creates a prompt only. Saving settings in the desktop launcher writes project-local preferences. A 1.2 project retains its five original settings, including any saved One chat selection. Its older runner cannot enforce new evidence preferences. The 1.3 launcher can still include them in the draft. Approval, spending and publishing remain separate decisions.
 
 ## Handoffs and coordination
 

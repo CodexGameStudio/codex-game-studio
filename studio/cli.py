@@ -436,18 +436,27 @@ def main():
                 print(path.read_text(encoding="utf8"))
         else:
             cfg = load(root)
-            if args.command == "verify" and args.require_playtest:
+            target = "verify" if args.command == "verify" else args.name
+            if target == "verify":
+                from .desk import preferences
+
                 require_production(cfg)
-                if "playtest" not in cfg.get("pipelines", {}).get(
-                    "verify", []
-                ) or not cfg["commands"].get("playtest", {}).get("evidence"):
+                strict = (
+                    getattr(args, "require_playtest", False)
+                    or preferences(root).get("Playtest evidence")
+                    == "Every verification"
+                )
+                if strict and (
+                    "playtest" not in cfg.get("pipelines", {}).get("verify", [])
+                    or not cfg["commands"].get("playtest", {}).get("evidence")
+                ):
                     raise ConfigError(
                         "Add a playtest step with required evidence to verify. See docs/Runner.md."
                     )
             return run(
                 root,
                 cfg,
-                "verify" if args.command == "verify" else args.name,
+                target,
                 tools(root),
             )
     except (OSError, ValueError, subprocess.SubprocessError) as e:

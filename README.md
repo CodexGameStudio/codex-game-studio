@@ -23,7 +23,11 @@ This independent community template runs on your computer. You can direct a game
 2. On Windows double-click **Studio Launcher.cmd**. On macOS or Linux run `python3 launcher.py` in the extracted template. Name the game folder and describe your idea.
 3. Choose **Create & open Codex**. Check the project, review the draft and press **Send**. If the desktop link is unavailable, use **Copy prompt** and open the game folder manually. [Setup and alternatives](START%20HERE.md)
 
-Keep the defaults or choose your interview style, engine, team, first goal and report detail. **Quick** asks for up to three decisions. **Let AI cook** requests a proposal immediately. You approve the plan before production.
+Customize interview style, engine, team, first goal, reports, reasoning guidance, Fast mode advice and playtest requirements. **Quick** asks for up to three decisions. **Let AI cook** requests a proposal immediately. You approve the plan before production.
+
+## Production defaults
+
+Handle routine changes directly. Invest more reasoning in difficult architecture and failures. Use approved parallel specialists when they shorten delivery or test a distinct risk. Keep required tests and visual checks. The template leaves the model, reasoning level, speed and concurrency limits to Codex. The launcher offers guidance for the director and an optional enforced playtest requirement. [See exactly what each setting does](docs/Launcher.md).
 
 ## What the studio adds to a regular chat
 

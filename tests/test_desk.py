@@ -126,3 +126,90 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("missing.png", summary)
         self.assertIn("playtest failed", summary)
         self.assertLess(len(summary), len(self.cli("latest")))
+
+    def test_production_defaults_and_settings_integrity(self):
+        self.assertEqual(desk.DEFAULTS["Team"], "Specialists as needed")
+        self.assertEqual(desk.DEFAULTS["Reasoning"], "Match the task")
+        self.assertEqual(desk.DEFAULTS["Fast mode advice"], "When it helps")
+        self.assertEqual(desk.DEFAULTS["Playtest evidence"], "Playable milestones")
+        config = self.root / ".codex/config.toml"
+        before = config.read_bytes()
+        for name, opts in desk.OPTIONS.items():
+            for choice, meaning in opts.items():
+                config_choices = {**desk.DEFAULTS, name: choice}
+                desk.save_preferences(self.root, config_choices)
+                self.assertEqual(desk.preferences(self.root), config_choices)
+                self.assertIn(
+                    meaning, desk.prompt(config_choices, "idea", "questionnaire")
+                )
+                if name in desk.EDITABLE:
+                    for phase in ["review", "production"]:
+                        self.assertIn(meaning, desk.prompt(config_choices, "", phase))
+        self.assertEqual(before, config.read_bytes())
+        self.assertEqual(desk.project_overrides(self.root), [])
+
+    def test_legacy_choices_and_strict_mode(self):
+        import json
+
+        self.production()
+        path = self.root / ".studio/preferences.json"
+        path.parent.mkdir(exist_ok=True)
+        old = {k: self.choices[k] for k in desk.BASE_KEYS}
+        old["Team"] = "One chat"
+        write_json(path, old)
+        saved = desk.preferences(self.root)
+        self.assertEqual(saved["Team"], "One chat")
+        self.assertEqual(saved["Reasoning"], "Match the task")
+        saved["Playtest evidence"] = "Every verification"
+        desk.save_preferences(self.root, saved)
+        self.assertEqual(json.loads(path.read_text()), old)
+        self.cfg.update(
+            commands={"check": {"argv": ["{python}", "-c", "pass"]}},
+            pipelines={"verify": ["check"]},
+        )
+        write_json(self.root / "studio.json", self.cfg)
+        for args in [("verify",), ("run", "verify")]:
+            self.assertIn("playtest", self.cli(*args, expect=2))
+        self.cli("run", "check")
+        self.cfg["commands"]["playtest"] = {"evidence": ["proof.txt"]}
+        self.cfg["commands"]["playtest"]["argv"] = [
+            "{python}",
+            "-c",
+            "from pathlib import Path;import sys;Path(sys.argv[1],'proof.txt').write_text('ok')",
+            "{out}",
+        ]
+        self.cfg["pipelines"]["verify"].append("playtest")
+        write_json(self.root / "studio.json", self.cfg)
+        self.cli("verify")
+        self.assertIn("playtest passed", self.cli("latest", "--short"))
+
+    def test_short_summary_keeps_late_failure(self):
+        report = {
+            "target": "verify",
+            "status": "failed",
+            "steps": [{"name": str(i), "status": "passed"} for i in range(7)]
+            + [
+                {"name": "playtest", "status": "failed", "reason": "Missing screenshot"}
+            ],
+        }
+        path = self.root / ".studio/latest.json"
+        path.parent.mkdir(exist_ok=True)
+        write_json(path, report)
+        self.assertIn("Missing screenshot", self.cli("latest", "--short"))
+
+    def test_site_choice_parity(self):
+        import json
+
+        src = (launcher.ROOT / "site/app.js").read_text(encoding="utf8")
+        options = json.loads(
+            src.split("const options = ")[1].split(";\nconst choices")[0]
+        )
+        self.assertEqual(options, desk.OPTIONS)
+        html = (launcher.ROOT / "index.html").read_text(encoding="utf8")
+        for i, (key, opts) in enumerate(desk.OPTIONS.items()):
+            self.assertIn(
+                f'<label>{key}<select id="choice-{i}">'
+                + "".join(f"<option>{s}</option>" for s in opts)
+                + "</select>",
+                html,
+            )
