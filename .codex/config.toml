@@ -1,0 +1,46 @@
+# Project defaults for new Codex sessions. Settings outside this repository are unchanged.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+[agents]
+enabled = true
+# Codex manages concurrency. The project sets no extra ceiling.
+
+[mcp_servers.game_studio]
+command = "python"
+args = ["-I", "-B", "studio/mcp_server.py"]
+enabled = true
+startup_timeout_sec = 12
+tool_timeout_sec = 15
+enabled_tools = ["project_status", "latest_report", "read_evidence"]
+
+# Optional bridges. Turn one on with python studio.py mcp enable <name>.
+[mcp_servers.studio_assets]
+command = "python"
+args = ["-I", "-B", "studio/asset_mcp.py"]
+enabled = false
+tool_timeout_sec = 120
+enabled_tools = ["blender_scene", "godot_scene", "live_scene"]
+
+[mcp_servers.unity_editor]
+command = "unity"
+args = ["mcp", "--project-path", "."]
+enabled = false
+startup_timeout_sec = 25
+tool_timeout_sec = 120
+default_tools_approval_mode = "writes"
+
+[mcp_servers.unreal_editor]
+url = "http://127.0.0.1:8000/mcp"
+enabled = false
+startup_timeout_sec = 10
+tool_timeout_sec = 120
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["--yes", "@playwright/mcp@0.0.88", "--headless", "--browser", "msedge", "--isolated", "--output-dir", ".studio/browser"]
+enabled = false
+startup_timeout_sec = 45
+tool_timeout_sec = 60
+default_tools_approval_mode = "writes"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "New Game"
+  short_description: "Choose your game design and approve a production plan"
+  default_prompt: "Use $new-game to interview me about my game concept and wait for my approval before starting production."

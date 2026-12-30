@@ -1,0 +1,22 @@
+# Local studio output and tools
+.studio/
+/Codex-Game-Studio.zip
+.ruff_cache/
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+!.env.example
+*.blend1
+# Generated engine directories
+.godot/
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+UserSettings/
+Intermediate/
+DerivedDataCache/
+Saved/
+.vs/

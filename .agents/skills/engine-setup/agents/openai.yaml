@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engine Setup"
+  short_description: "Connect a game project to studio tools and tests"
+  default_prompt: "Use $engine-setup to connect a game project to studio tools and tests."

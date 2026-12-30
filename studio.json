@@ -1,0 +1,44 @@
+{
+  "name": "Driftlight",
+  "workspace": "template",
+  "engine": "web",
+  "commands": {
+    "check": {
+      "argv": [
+        "node",
+        "example/logic-test.mjs"
+      ],
+      "requires": [
+        "example/logic-test.mjs",
+        "example/logic.js"
+      ],
+      "timeout": 20
+    },
+    "playtest": {
+      "argv": [
+        "node",
+        "example/test.mjs",
+        "--out",
+        "{out}"
+      ],
+      "requires": [
+        "example/index.html",
+        "example/game.js",
+        "example/test.mjs"
+      ],
+      "timeout": 90,
+      "evidence": [
+        "state.json",
+        "gameplay.png",
+        "victory.png",
+        "mobile.png"
+      ]
+    }
+  },
+  "pipelines": {
+    "verify": [
+      "check",
+      "playtest"
+    ]
+  }
+}

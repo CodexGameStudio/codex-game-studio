@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Milestone"
+  short_description: "Check a built game before a milestone handoff"
+  default_prompt: "Use $verify-milestone to check a built game before a milestone handoff."

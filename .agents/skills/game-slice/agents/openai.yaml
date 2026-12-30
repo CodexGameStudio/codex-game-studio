@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Slice"
+  short_description: "Plan and build one complete player-facing milestone"
+  default_prompt: "Use $game-slice to plan and build one complete player-facing milestone."

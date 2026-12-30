@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Gameplay"
+  short_description: "Reproduce a gameplay issue and check real controls"
+  default_prompt: "Use $verify-gameplay to reproduce a gameplay issue and check real controls."
