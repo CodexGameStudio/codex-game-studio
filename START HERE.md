@@ -1,6 +1,6 @@
 # Start a new game
 
-Play the Driftlight example in your browser with the arrow keys, WASD or touch controls. It needs only a browser. [Play Driftlight](https://josuetries.github.io/codex-game-studio/example/)
+Play the Driftlight example in your browser with the arrow keys, WASD or touch controls. It needs only a browser. [Play Driftlight](https://codexgamestudio.github.io/example/)
 
 To build your own game, you'll need Codex with access to a local project and Python 3.11 or later on your PATH. Install a game engine after choosing one for your game. Git is useful for saving versions and running parallel work.
 

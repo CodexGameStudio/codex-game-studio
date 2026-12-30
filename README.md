@@ -6,9 +6,9 @@
 
 **Make a game in plain English. You direct the design. Codex handles the code.**
 
-[**Get the template**](https://github.com/josuetries/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) · [**Build a prompt**](https://josuetries.github.io/codex-game-studio/#start) · [**Play Driftlight**](https://josuetries.github.io/codex-game-studio/example/) · [**Read the guide**](START%20HERE.md)
+[**Get the template**](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) · [**Build a prompt**](https://codexgamestudio.github.io/#start) · [**Play Driftlight**](https://codexgamestudio.github.io/example/) · [**Read the guide**](START%20HERE.md)
 
-[![Studio checks](https://github.com/josuetries/codex-game-studio/actions/workflows/studio-tests.yml/badge.svg)](https://github.com/josuetries/codex-game-studio/actions/workflows/studio-tests.yml)
+[![Studio checks](https://github.com/CodexGameStudio/codex-game-studio/actions/workflows/studio-tests.yml/badge.svg)](https://github.com/CodexGameStudio/codex-game-studio/actions/workflows/studio-tests.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-89dfc9)](LICENSE)
 
 </div>
@@ -19,13 +19,13 @@ This independent community template runs on your computer. You can direct a game
 
 ## Try it in your browser
 
-[Play Driftlight](https://josuetries.github.io/codex-game-studio/example/), the included puzzle game. Collect three stars and reach the lighthouse. Move with the arrow keys, WASD or touch. Press R to start over. No account or installation is needed to play.
+[Play Driftlight](https://codexgamestudio.github.io/example/), the included puzzle game. Collect three stars and reach the lighthouse. Move with the arrow keys, WASD or touch. Press R to start over. No account or installation is needed to play.
 
 ## Start a new game
 
 You need [Codex](https://openai.com/codex/) with local project access and [Python 3.11 or later](https://www.python.org/downloads/) on your PATH. Git is useful for parallel work. You can choose an engine during the interview.
 
-1. [Download the ZIP](https://github.com/josuetries/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) and extract it. Keep the template for future games.
+1. [Download the ZIP](https://github.com/CodexGameStudio/codex-game-studio/releases/latest/download/Codex-Game-Studio.zip) and extract it. Keep the template for future games.
 2. **Windows** — Double-click `New Project.cmd` and enter a new folder outside the template, such as `C:\Games\MyGame`. **macOS or Linux** — In the extracted folder run `python3 studio.py init "$HOME/Games/MyGame"`.
 3. Open **the new game folder** in Codex. Review its instructions and configuration before trusting it. Paste the following into a fresh chat. Replace the game idea with your own.
 
@@ -75,8 +75,8 @@ python studio.py verify
 
 Use `python3` where needed. Passing the example verifies Driftlight only. For a new title ask Codex to follow the [playtest checklist](docs/Playtests.md).
 
-[Report an issue](https://github.com/josuetries/codex-game-studio/issues) or submit a focused pull request with reproduction steps and test evidence. Remove private data from logs and screenshots first.
+[Report an issue](https://github.com/CodexGameStudio/codex-game-studio/issues) or submit a focused pull request with reproduction steps and test evidence. Remove private data from logs and screenshots first.
 
 ## License
 
-[MIT](LICENSE) · Created by [josuetries](https://github.com/josuetries). Independent community project. No affiliation with or endorsement by OpenAI.
+[MIT](LICENSE) · Maintained by [Codex Game Studio](https://github.com/CodexGameStudio). Independent community project. No affiliation with or endorsement by OpenAI.

@@ -39,6 +39,6 @@ Edit `studio.json` to run the project's own commands. For example, this custom p
 
 ## Automation
 
-The template's GitHub workflow runs template unit tests, both local MCP smoke checks and the browser demo in a clean checkout on a push, pull request or manual dispatch. Set up your own test workflow if you want to run a game's checks on GitHub. [Template workflow](https://github.com/josuetries/codex-game-studio/actions/workflows/studio-tests.yml)
+The template's GitHub workflow runs template unit tests, both local MCP smoke checks and the browser demo in a clean checkout on a push, pull request or manual dispatch. Set up your own test workflow if you want to run a game's checks on GitHub. [Template workflow](https://github.com/CodexGameStudio/codex-game-studio/actions/workflows/studio-tests.yml)
 
 For a game, add `python -B studio.py verify` to the existing CI process after restoring the engine and dependencies. Use a suitable runner for licensed editors, GPU tests and device work. A package check needs an explicit build command and a test of the output. Add the corresponding steps to studio.json before claiming that a release was verified.
