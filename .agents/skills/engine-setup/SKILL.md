@@ -5,7 +5,7 @@ description: Set up a new engine, adopt an existing game, diagnose studio comman
 
 # Engine Setup
 
-Read studio.json first. For questionnaire, review or a new game concept, route to $new-game and stop setup until the user approves the plan. For an existing game, keep the current project and engine. A missing editor descriptor or test is never a reason to create another game folder.
+Read studio.json first. The Director dispatches this work to a build owner after approval. The assigned build owner executes the relevant steps. For questionnaire, review or a new game concept, route to $new-game and stop setup until the user approves the plan. For an existing game, keep the current project and engine. A missing editor descriptor or test is never a reason to create another game folder.
 
 Run `python studio.py doctor` in the intended root. Inspect the engine marker, exact version, target and existing testing conventions. Preserve any existing user scripts. Check docs/Engines.md for the selected engine.
 

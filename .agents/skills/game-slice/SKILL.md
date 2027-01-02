@@ -1,18 +1,16 @@
 ---
 name: game-slice
-description: Build a playable vertical slice, prototype or game feature with a concrete finish line. Use for implementation requests that span design and code.
+description: Lead or implement approved playable work with focused delegation, cross-system analysis and player evidence.
 ---
 
 # Game Slice
 
-Check studio.json first. A new game concept or a questionnaire or review phase goes to $new-game. Wait for approval before implementation, even for a quick prototype. For approved games, read the current milestone ID in docs/Project.md and use `python studio.py roadmap M25` with that ID to load its chunk of the approved game bible. Use the relevant part of docs/Plan.md directly in older projects without the command. Milestones use sparse M0–M100 checkpoints. Each approved feature has one owning milestone. Keep this slice inside the active milestone and bring scope changes back for approval.
+Check studio.json and current approved scope. Route an undeveloped concept or a plan under review to $new-game. For an authorized build, read docs/Project.md and the relevant part of the master plan. Use `python studio.py roadmap <milestone>` where configured. Keep the scope and engine the user approved.
 
-Start from the requested experience. Capture the action, visible feedback, underlying state, failure or recovery, and target platform in a few lines. Preserve the chosen engine. In a new project, deliver the smallest complete loop before scaling content.
+Write the intended player action, decision, feedback, visible result, recovery and reason to repeat. Define the runtime normal path and the failure or replay case. For a bug, establish the reproduction. For a design hypothesis, name the signal that would cause a revision. Map direct and downstream dependencies, intentional non-effects and cascading checks before editing. Refresh the map as implementation exposes new links or the integration baseline moves.
 
-Inspect the project commands and the nearest existing mechanic. Establish a short route to the relevant scene. Define one observable success and one repeat or failure check before changing the code. For a bug, try the repro first.
+The Director dispatches every executable task. Give ready work to native workers in parallel where scope and resources allow. Assign using Beads and `python tools/flow.py assign` so the worker starts with an owner, baseline, paths and isolated checkout. Hand the worker only the task and acceptance evidence. Read [Director and workers](../../../docs/Director.md) for the operating contract.
 
-The director handles tiny changes and work that blocks everyone else. Keep tightly coupled changes with one owner. Within approved staffing, assign recurring work to an existing department chat and distinct independent work to a temporary worker chat when it saves time or adds useful risk review. Department and worker chats execute their assignments directly. Only the director can use subagents after explicit user opt-in.
+If assigned as a worker, develop in the assigned checkout, stay within the owned paths, exercise the actual relevant behavior, and submit through the workflow. Surface dependency or scope changes to the Director. With integration responsibilities, rely on the configured cascade for affected checks, and have a separate verification owner exercise the combined runtime route. Use $verify-gameplay for behavior and $verify-milestone for handoff.
 
-Give each owner the milestone ID, files or interfaces, acceptance checks and stopping point. Reference shared contracts and the game brief instead of copying the plan. Use separate worktrees for concurrent writers and one writer per editor or shared asset. Have the owner run the closest focused checks. Integrate before the final route, then use one integrated verification for the stage. If an assigned QA or build owner already ran it on the integrated revision, reuse the evidence and repeat only missing or affected checks.
-
-Develop through focused tests. Use $verify-gameplay for the normal controls and visual result. Update only changed durable facts in docs/Project.md. Return how to play, evidence and limitations.
+Record durable changes in docs/Project.md and return controls, player evidence and important remaining risks.

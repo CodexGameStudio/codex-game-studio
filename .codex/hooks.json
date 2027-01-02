@@ -1,0 +1,27 @@
+{
+  "description": "Restore the local Studio role and workflow context.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B -c \"from pathlib import Path; import runpy, subprocess; root = Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True, timeout=3).strip()); runpy.run_path(str(root / 'studio' / 'director.py'), run_name='__main__')\" hook",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B -c \"from pathlib import Path; import runpy, subprocess; root = Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True, timeout=3).strip()); runpy.run_path(str(root / 'studio' / 'director.py'), run_name='__main__')\" hook",
+            "timeout": 6
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,10 +1,8 @@
-# Project defaults for new Codex sessions. Settings outside this repository are unchanged.
-sandbox_mode = "workspace-write"
-approval_policy = "on-request"
+# Project-level Codex tools. Account, models, speed and permissions are set by the host.
 
-[agents]
-enabled = false
-# Codex manages concurrency. The project sets no extra ceiling.
+[features]
+multi_agent = true
+hooks = true
 
 [mcp_servers.game_studio]
 command = "python"
