@@ -236,7 +236,7 @@ def run_step(root, work, name, spec, tools):
     return item
 
 
-def run(root, config, target, tools):
+def run(root, config, target, tools, *, return_report=False):
     require_production(config)
     steps = config.get("pipelines", {}).get(target, [target])
     if not steps or any(s not in config["commands"] for s in steps):
@@ -270,4 +270,5 @@ def run(root, config, target, tools):
     write_json(work / "report.json", report)
     write_json(work.parent.parent / "latest.json", report)
     print(f"Report: {work / 'report.json'}")
-    return {"passed": 0, "failed": 1, "blocked": 2}[report["status"]]
+    status = {"passed": 0, "failed": 1, "blocked": 2}[report["status"]]
+    return (status, report) if return_report else status
