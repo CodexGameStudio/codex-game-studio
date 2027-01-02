@@ -1,7 +1,7 @@
 // Dependency-free browser smoke test. Exposes DevTools only on loopback in a disposable profile.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename } from 'node:path';
@@ -12,7 +12,17 @@ if (outIndex < 0 || !process.argv[outIndex + 1]) {
   throw new Error('Usage: node example/test.mjs --out <evidence-directory>');
 }
 const out = resolve(process.argv[outIndex + 1]);
+// Reuse an installed Chromium browser, including a local Playwright download.
+const playwrightCache = process.env.PLAYWRIGHT_BROWSERS_PATH ||
+  (process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'ms-playwright'));
+const cachedBrowsers = playwrightCache && existsSync(playwrightCache)
+  ? readdirSync(playwrightCache)
+      .filter(name => /^chromium-\d+$/.test(name))
+      .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
+      .map(name => join(playwrightCache, name, 'chrome-win64', 'chrome.exe'))
+  : [];
 const browser = process.env.STUDIO_BROWSER || [
+  ...cachedBrowsers,
   ...[process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
     .filter(Boolean).flatMap(root => [
       join(root, 'Microsoft/Edge/Application/msedge.exe'),
@@ -32,6 +42,13 @@ function connect(url) {
     sock.onopen = ok;
     sock.onerror = () => fail(new Error('Browser connection failed.'));
   });
+  sock.onclose = () => {
+    for (const job of pending.values()) {
+      clearTimeout(job.timer);
+      job.fail(new Error('Browser connection closed.'));
+    }
+    pending.clear();
+  };
   sock.onmessage = message => {
     const response = JSON.parse(message.data);
     const job = pending.get(response.id);
@@ -138,6 +155,18 @@ async function exercise(call) {
   await writeFile(join(out, 'state.json'), JSON.stringify(evidence, null, 2) + '\n');
 }
 
+function stopOwnedBrowser(child) {
+  if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
+  if (process.platform === 'win32') {
+    // A force-terminated Windows browser can leave profile files locked by its children.
+    spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
+      windowsHide: true, stdio: 'ignore', timeout: 4000
+    });
+  } else {
+    child.kill();
+  }
+}
+
 async function run() {
   await mkdir(out, { recursive: true });
   const base = resolve(tmpdir());
@@ -147,7 +176,7 @@ async function run() {
     '--user-data-dir=' + profile, '--disable-background-networking', '--disable-extensions',
     '--no-first-run', '--no-default-browser-check', 'about:blank'
   ], { stdio: 'ignore', windowsHide: true });
-  let launchError, connection;
+  let launchError, connection, browserSocket, failure;
   child.on('error', error => { launchError = error; });
   const exited = new Promise(ok => child.once('close', ok));
   try {
@@ -163,6 +192,10 @@ async function run() {
           const page = pages.find(p => p.type === 'page' && p.url === 'about:blank');
           if (page) {
             connection = connect(page.webSocketDebuggerUrl);
+            const version = await fetch('http://127.0.0.1:' + port + '/json/version', {
+              signal: AbortSignal.timeout(5000)
+            }).then(r => r.json());
+            browserSocket = connect(version.webSocketDebuggerUrl);
             break;
           }
         }
@@ -176,16 +209,29 @@ async function run() {
     } else {
       await exercise(connection.call);
     }
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
-    if (connection) {
-      await connection.call('Browser.close').catch(() => {});
-      connection.close();
-    }
-    if (!connection && child.exitCode === null) child.kill();
-    await Promise.race([exited, wait(2500, undefined, { ref: false })]);
-    if (child.exitCode === null) child.kill();
-    if (dirname(profile) === base && basename(profile).startsWith('driftlight-test-')) {
-      await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 });
+    try {
+      if (browserSocket) {
+        await browserSocket.call('Browser.close').catch(() => {});
+        browserSocket.close();
+      } else if (child.exitCode === null && child.signalCode === null) {
+        stopOwnedBrowser(child);
+      }
+      connection?.close();
+      await Promise.race([exited, wait(4000, undefined, { ref: false })]);
+      if (child.exitCode === null && child.signalCode === null) {
+        stopOwnedBrowser(child);
+        await Promise.race([exited, wait(4000, undefined, { ref: false })]);
+      }
+      if (dirname(profile) === base && basename(profile).startsWith('driftlight-test-')) {
+        await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 });
+      }
+    } catch (cleanupError) {
+      if (!failure) throw cleanupError;
+      console.error('Browser cleanup failed after a test error:', cleanupError.message);
     }
   }
 }

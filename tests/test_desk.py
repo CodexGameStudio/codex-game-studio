@@ -117,9 +117,10 @@ class LauncherTests(unittest.TestCase):
             winners = list(filter(None, pool.map(claim, ["design", "gameplay"])))
         self.assertEqual(len(winners), 1)
         self.assertIn("combat -> " + winners[0], self.cli("brief"))
-        self.cli("release", "combat", "wrong", expect=2)
-        self.cli("release", "combat", winners[0])
-        self.assertEqual(self.cli("tasks"), "")
+        with self.assertRaises(ConfigError):
+            desk.task(self.root, "release", "combat", "wrong")
+        desk.task(self.root, "release", "combat", winners[0])
+        self.assertEqual(desk.claims(self.root), [])
 
     def test_strict_verify_and_failure_summary(self):
         self.production()
