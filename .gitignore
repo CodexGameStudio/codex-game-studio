@@ -20,3 +20,5 @@ Intermediate/
 DerivedDataCache/
 Saved/
 .vs/
+.nx/
+.beads/

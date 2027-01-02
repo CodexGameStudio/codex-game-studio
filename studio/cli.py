@@ -308,6 +308,8 @@ def main():
             try:
                 if args.command == "brief":
                     print(desk.brief(root))
+                elif (root / "tools/flow.py").is_file():
+                    raise ConfigError("Use python tools/flow.py status and Beads for assignments.")
                 elif args.command == "tasks":
                     for key, owner in desk.claims(root):
                         print(key, owner)
@@ -325,7 +327,7 @@ def main():
                     "Already initialized. Open this folder in Codex and use $new-game."
                 )
             print(
-                "New studio project\nAn empty folder starts a questionnaire. Choose the engine in Codex."
+                "New studio project\nAn empty folder starts with engine-independent setup."
             )
             dest = (
                 input("Destination folder outside this template (blank to cancel): ")
@@ -373,7 +375,7 @@ def main():
             print("Open this project in Codex:", target)
             if config.get("phase") == "questionnaire":
                 print(
-                    "Start a fresh chat with $new-game and paste your concept. See START HERE.md."
+                    "Open a Director chat with $new-game to finish setup first. See START HERE.md."
                 )
                 print(
                     "Your approval is required before production. No engine has been selected."
@@ -393,7 +395,7 @@ def main():
                 "Plan revision:", review(root, args.engine), "| Profile:", args.engine
             )
             print(
-                "Present docs/Plan.md and wait for explicit user approval. Production is paused."
+                "Present docs/Game_Master_Plan.md and wait for explicit user approval. Production is paused."
             )
         elif args.command == "approve":
             print(

@@ -98,7 +98,7 @@ const studio = {
       "Custom": "Use my custom art style."
     }
   },
-  "bible": "Write a full game bible in docs/Plan.md with gameplay, systems, content, visuals, release and acceptance tests for every feature ID. Map each ID exactly once across milestones M0 to M100. Check dependencies, exit tests and coverage both ways.",
+  "bible": "Write a full game bible in docs/Game_Master_Plan.md with gameplay, systems, content, visuals, release and acceptance tests for every feature ID. Map each ID exactly once across milestones M0 to M100. Check dependencies, exit tests and coverage both ways.",
   "guard": "Follow my instructions. Flag assumptions. Never invent results.",
   "approval": "Separate my choices from proposals. Wait for explicit approval before building.",
   "editable": [

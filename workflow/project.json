@@ -1,0 +1,12 @@
+{
+  "name": "studio-workflow",
+  "targets": {
+    "smoke": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "{workspaceRoot}/studio/**/*", "{workspaceRoot}/tools/**/*", "{workspaceRoot}/studio.json", "{workspaceRoot}/.codex/hooks.json", "{workspaceRoot}/package-lock.json", {"runtime": "python --version"}, {"runtime": "git --version"}],
+      "outputs": [],
+      "options": {"command": "python -I -B tools/flow.py smoke"}
+    }
+  }
+}

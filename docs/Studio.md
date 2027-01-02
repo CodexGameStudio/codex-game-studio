@@ -25,3 +25,11 @@ Keep assignments moving while inputs and resources allow. For a bounded continuo
 Judge every implemented game behavior against the actual experience. Include specific fun criteria such as why players make different choices on another run, whether actions have clear feedback, and how they learn or recover. Render and inspect player-facing changes. Exercise save compatibility, visual and audio feedback, performance, persistence and packaging where relevant. Read the [gameplay and milestone skills](../.agents/skills) for verification.
 
 Record which outcomes are validated, integrated, playable, packaged and released using evidence for each. Show the user where to play, what they should observe and what could still change the decision.
+
+## Keep the evidence usable
+
+Put the player payoff, relevant system IDs and observable acceptance cases in the Beads task brief. Use one brief across the owner, the checks and the playtest. For a player-facing change cover the first attempt, the repeat attempt, the intended failure and recovery, and an interaction that should remain unaffected. Size the check to the change. Ask what the player will do differently and which evidence would make the Director revise or remove the mechanic.
+
+Use [the capability register](../workflow/capabilities.json) to find each tool and its readiness check. For engine or asset tools, confirm the target checkout and editor before a write. Record asset origin, license, import settings and usage with project metadata. Profile against repeatable scenarios and budgets for the agreed hardware when representative gameplay exists. Keep the combined build playable and smoke-test the distribution artifact before release.
+
+Keep secrets, local Director identity, generated reports and the Beads database out of the game repository. Back up the source, original assets, active worktrees and design with your project backup process. Use Beads-native backup for task history and validate restoration to an isolated location before relying on it. Preserve an interrupted assignment's worktree and use the Director workflow to release or recover it.

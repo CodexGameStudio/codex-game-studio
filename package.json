@@ -1,0 +1,5 @@
+{
+  "name": "codex-game-studio",
+  "private": true,
+  "devDependencies": {"nx": "24.2.1"}
+}

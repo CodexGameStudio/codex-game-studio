@@ -66,10 +66,12 @@ class Roadmap:
 
 
 def plan_text(root):
-    path = root / "docs/Plan.md"
+    path = root / "docs/Game_Master_Plan.md"
+    if not path.is_file() and (root / "docs/Plan.md").is_file():
+        path = root / "docs/Plan.md"
     if not path.is_file() or path.resolve() != path or path.stat().st_nlink != 1:
         raise ConfigError(
-            "Prepare the proposed game plan in docs/Plan.md in this project."
+            "Prepare the proposed game plan in docs/Game_Master_Plan.md in this project."
         )
     return path.read_text(encoding="utf-8-sig").strip()
 

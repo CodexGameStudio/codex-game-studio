@@ -24,6 +24,21 @@ REQUIRED = (
     ".codex/config.toml",
     "studio/cli.py",
     "studio/desk.py",
+    "studio/beads.py",
+    "studio/coordination.py",
+    "studio/director.py",
+    "studio/flow.py",
+    "studio/impact.py",
+    "tools/flow.py",
+    "package.json",
+    "package-lock.json",
+    "nx.json",
+    "workflow/project.json",
+    "workflow/systems.json",
+    "workflow/capabilities.json",
+    ".codex/hooks.json",
+    "docs/Director.md",
+    "docs/Impact.md",
     "studio/runner.py",
     "studio/roadmap.py",
     "studio/profiles.py",
@@ -160,7 +175,7 @@ def project_instructions(source):
     )
 
 
-def init_project(root, dest, engine, merge=False, with_git=True, new_game=False, *, allow_subagents=False):
+def init_project(root, dest, engine, merge=False, with_git=True, new_game=False):
     if load(root).get("workspace") != "template":
         raise ConfigError("Already initialized. Stay in this game folder. Use $new-game for planning.")
     dest = dest.resolve()
@@ -173,6 +188,8 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False,
         raise ConfigError(
             "Choose a separate game folder outside the template, not a parent or drive root."
         )
+    if with_git and not (dest / ".git").exists() and any((p / ".git").exists() for p in dest.parents):
+        raise ConfigError("Choose a project root outside the enclosing Git repository.")
     if dest.exists() and not dest.is_dir():
         raise ConfigError("The destination must be a directory.")
     if engine not in (*ENGINES, "auto", "demo"):
@@ -182,8 +199,9 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False,
         raise ConfigError("Choose either a demo copy or a new game.")
     planning = not demo and (new_game or empty_game(dest))
     if planning:
-        if (dest / "docs/Plan.md").exists() or (dest / "docs/Plan.md").is_symlink():
-            raise ConfigError("Keep existing docs/Plan.md safe. Choose a fresh game folder.")
+        if any((dest / name).exists() or (dest / name).is_symlink()
+               for name in ("docs/Plan.md", "docs/Game_Master_Plan.md")):
+            raise ConfigError("Keep the existing game plan safe. Choose a fresh game folder.")
         config = {
             "name": dest.name,
             "phase": "questionnaire",
@@ -231,12 +249,6 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False,
             + ". Use --merge-instructions to append only to AGENTS.md. See docs/Studio.md for custom installs."
         )
     cfg = writes[".codex/config.toml"].decode("utf-8-sig")
-    # Only change a freshly generated file. Never rewrite a game's installed settings.
-    if allow_subagents and planning:
-        cfg = cfg.replace("\r\n", "\n")
-        cfg = cfg.replace("[agents]\nenabled = false", "[agents]\nenabled = true", 1)
-        if tomllib.loads(cfg).get("agents", {}).get("enabled") is not True:
-            raise ConfigError("Check the template's [agents] setting before opting in.")
     for name in MCP_NAMES:
         cfg = enable(
             cfg,
@@ -261,8 +273,10 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False,
     if ignore.exists() and (not ignore.is_file() or ignore.is_symlink() or ignore.stat().st_nlink != 1):
         raise ConfigError("Check the destination .gitignore file.")
     saved = ignore.read_bytes() if ignore.exists() else b""
-    if b".studio/" not in saved.splitlines():
-        writes[".gitignore"] = saved + b"\n# Local game studio runs\n.studio/\n__pycache__/\n"
+    ignores = (b".studio/", b".nx/", b"node_modules/", b".beads/", b"__pycache__/")
+    needed = [rule for rule in ignores if rule not in saved.splitlines()]
+    if needed:
+        writes[".gitignore"] = saved + b"\n# Local game studio state\n" + b"\n".join(needed) + b"\n"
     # Preflight finishes before creating any project files.
     dest.mkdir(parents=True, exist_ok=True)
     for rel, data in writes.items():
@@ -285,6 +299,11 @@ def init_project(root, dest, engine, merge=False, with_git=True, new_game=False,
             ["git", "init", "--quiet", "-b", "main"],
             cwd=dest, check=True, creationflags=hidden,
         )
+    install_manifest = dest / ".studio/installed.json"
+    install_manifest.parent.mkdir(exist_ok=True)
+    if not install_manifest.resolve().is_relative_to(dest) or install_manifest.exists():
+        raise ConfigError("Check the destination's local studio state.")
+    write_json(install_manifest, [name for name in writes if not name.startswith(".studio/")])
     return config
 
 

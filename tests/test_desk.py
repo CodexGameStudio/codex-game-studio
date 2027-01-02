@@ -75,7 +75,7 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("Finish engine-independent setup", msg)
         self.assertIn("approval", msg)
         self.assertIn("Paused", self.cli("brief"))
-        self.assertIn("paused", self.cli("claim", "map", "design", expect=2))
+        self.assertIn("Beads", self.cli("claim", "map", "design", expect=2))
         self.assertFalse((self.root / ".studio/tasks.sqlite").exists())
 
     def test_design_handoff_and_resume(self):

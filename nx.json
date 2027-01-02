@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "useInferencePlugins": false,
+  "cacheDirectory": ".studio/nx/cache",
+  "workspaceDataDirectory": ".studio/nx/workspace-data"
+}

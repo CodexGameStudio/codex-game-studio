@@ -1,0 +1,9 @@
+{
+  "beads": {"entry": "python tools/flow.py bd", "role": "Task dependencies, eligibility and issue history", "ready": "flow setup verifies the primary project's database"},
+  "nx": {"entry": "node_modules/.bin/nx", "role": "Inferred system dependencies, affected targets and deterministic caching", "ready": "flow setup verifies the installed project graph"},
+  "codex-workers": {"role": "Native worker dispatch for each eligible assignment", "ready": "Host task tool and worktree assignment", "limit": "Host capacity and conflicts between work only"},
+  "codex-hooks": {"entry": ".codex/hooks.json", "role": "Session and worker context", "ready": "Host hook trust and execution"},
+  "dashboard": {"entry": "dashboard/dashboard.py", "role": "Local viewer for trusted game workspaces", "ready": "Local server and selected project"},
+  "game_studio": {"entry": "python studio.py mcp test", "role": "Read local verification reports and evidence", "ready": "MCP probe"},
+  "engine-bridges": {"entry": "python studio.py mcp list", "role": "Optional engine or asset bridge", "ready": "Configure and prove a specific operation after engine selection"}
+}

@@ -61,7 +61,6 @@ def create(parent, name, choices):
         target,
         PROFILES.get(choices["Engine"], "auto"),
         with_git=True,
-        allow_subagents=choices["Team"] in ("Specialists as needed", "Hybrid"),
     )
     return target
 
