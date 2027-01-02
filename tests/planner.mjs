@@ -43,8 +43,8 @@ export async function testSetup(call) {
     await click('#next');
     await fits();
     const draft = await read('document.getElementById("draft").textContent');
-    for (const text of ['Steam', 'delegate', 'departments', 'every full verification', 'approval',
-                         '2D top-down', 'Pixel art', 'game bible', 'M0 to M100', 'No subagents', 'Do not enable or suggest Fast']) {
+    for (const text of ['Steam', 'delegate', 'workers or tools', 'every full verification', 'approval',
+                         '2D top-down', 'Pixel art', 'game bible', 'M0 to M100', 'Finish engine-independent setup', 'Do not enable or suggest Fast']) {
       assert.ok(draft.includes(text), text);
     }
     assert.ok(await read('document.getElementById("launch").hidden'));

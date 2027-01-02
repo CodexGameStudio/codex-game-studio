@@ -45,7 +45,7 @@ class LauncherTests(unittest.TestCase):
         )
         self.assertIn("model=custom, agent effort=medium", desk.brief(self.root))
 
-    def test_subagent_opt_in_only_for_new_project(self):
+    def test_delegation_enabled_for_all_team_preferences(self):
         import tomllib
 
         for team in desk.OPTIONS["Team"]:
@@ -53,9 +53,8 @@ class LauncherTests(unittest.TestCase):
             root = launcher.create(self.parent, team, choices)
             path = root / ".codex/config.toml"
             config = tomllib.loads(path.read_text())
-            self.assertEqual(
-                config["agents"]["enabled"], team in ("Specialists as needed", "Hybrid")
-            )
+            self.assertTrue(config["features"]["multi_agent"])
+            self.assertNotIn("agents", config)
             self.assertTrue(config["mcp_servers"]["game_studio"]["enabled"])
             original = path.read_bytes()
             desk.save_preferences(root, desk.DEFAULTS)
@@ -72,7 +71,8 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(
             parse_qs(urlsplit(uri).query), {"path": [str(self.root)], "prompt": [msg]}
         )
-        self.assertIn("at most three", msg)
+        self.assertIn("next design question", msg)
+        self.assertIn("Finish engine-independent setup", msg)
         self.assertIn("approval", msg)
         self.assertIn("Paused", self.cli("brief"))
         self.assertIn("paused", self.cli("claim", "map", "design", expect=2))
@@ -245,7 +245,7 @@ class LauncherTests(unittest.TestCase):
             "M0",
             "M100",
             "game bible",
-            "No subagents",
+            "delegates executable work",
             "web link",
             "approval",
         ):

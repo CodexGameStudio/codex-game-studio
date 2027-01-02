@@ -9,7 +9,7 @@ const labels = {
   View:'What’s the game view?', 'Art style':'What’s the art style?',
   Plan:'Codex plan · usage guidance only',
   Destination:'Where should people play the finished game?', Engine:'Which game engine should we use?',
-  Team:'Team structure', Interview:'Interview length',
+  Team:'Delegation preference', Interview:'Design discussion',
   'First goal':'First build', Reasoning:'Reasoning guidance',
   'Fast mode advice':'Fast mode advice', 'Playtest evidence':'Playtest evidence'
 };
@@ -20,8 +20,8 @@ const help = {
   Plan:'Choose how you access Codex. This helps tailor the advice. We never check your account or request payment details.',
   Destination:'Think about the final release, even if the first demo is different. If unsure, let the director ask how you picture players launching the game.',
   Engine:'An engine supplies tools for visuals, game rules and publishing. Your choice is a preference until you approve a plan.',
-  Team:'The director is your main chat. One lead assigns separate work and integrates results. Each active chat or agent can consume allowance. Chat creation depends on your app and approval.',
-  Interview:'This changes how many choices you make before seeing a proposal. All three paths wait for your approval.',
+  Team:'Your Director chat assigns executable work to workers and tools after approval. These preferences help route the work.',
+  Interview:'Choose how to develop the concept before reviewing the master plan.',
   'First goal':'A small, testable build helps discover problems before producing all the levels and assets.',
   Reasoning:'More reasoning can help on hard problems and uses more time and tokens. This guides the director. Choose the actual effort in Codex.',
   'Fast mode advice':'Fast can reduce the wait for a model response and use more allowance. It cannot speed up compiling or a game engine. Change speed yourself in Codex.',
@@ -32,11 +32,11 @@ const help = {
 };
 const plans = {
   Unknown:'Use this if you’re unsure. Start on Standard and check Settings → Usage in Codex.',
-  Free:'Start with short decisions and focused work to make your available allowance go further.',
-  Go:'Use focused tasks and a short interview. Check your available allowance before long sessions.',
+  Free:'Available models and tools depend on your account.',
+  Go:'Available models and tools depend on your account.',
   Plus:'Use task-based reasoning and add help when it saves time or catches a risk.',
-  Pro:'Use extra capacity where it helps. Keep routine work direct and reserve more effort for hard problems.',
-  Business:'Check workspace permissions and usage rules before using additional agents or credits.',
+  Pro:'Use available capacity for execution and verification.',
+  Business:'Your workspace manages model and tool access.',
   Enterprise:'Ask your workspace admin about model access, data policies and billing limits.',
   Edu:'Use your institution’s allowed tools and check workspace limits before starting large tasks.',
   API:'For API key billing, check API prices and budget controls. Never paste your key here.'
@@ -97,15 +97,15 @@ const tips = {
     Other:'Name the engine in your idea. The director checks setup, building and testing support.'
   },
   Team:{
-    'Studio chats':'One director reuses department chats for recurring work and adds temporary worker chats for independent jobs. No subagents.',
-    'One chat':'Keep planning, development and testing in the same chat. No delegation.',
-    Departments:'Use persistent departments only. Reuse the same chat for related work.',
-    'Specialists as needed':'Let the director use temporary subagents instead of separate chats for focused tasks.',
-    Hybrid:'Use department chats and let the director assign bounded tasks to subagents.'
+    'Studio chats':'The Director assigns approved work to independent workers and tools.',
+    'One chat':'Keep the creative relationship in one Director chat while workers carry out approved tasks.',
+    Departments:'Use domain specialists for recurring responsibilities after approval.',
+    'Specialists as needed':'Match each approved assignment to a specialist or project tool.',
+    Hybrid:'Use domain specialists and native workers for approved assignments.'
   },
   Interview:{
-    Guided:'Answer a few questions at a time. Stop early or hand off by question 10.',
-    Quick:'Answer up to three important questions. Codex proposes the remaining decisions.',
+    Guided:'Develop the idea through a natural conversation.',
+    Quick:'Focus on the next decision that would materially change the game.',
     'Draft for me':'Go straight to a proposal. Review assumptions and revise before approving.'
   },
   'First goal':{
@@ -130,14 +130,14 @@ const tips = {
   }
 };
 const detail = {
-  'Studio chats':'Keep recurring context with the right department. The director gives each independent job one owner, a test and a clear handoff. Nobody delegates again. More chats are not automatically cheaper.',
-  'One chat':'A good fit when tasks depend on one another. A single chat does the work and checks the result.',
-  Departments:'Use long-lived chats for areas like gameplay and art. The director approves ownership and integrates related changes. No subagents.',
-  'Specialists as needed':'Only the director may use subagents after approval. They do separate model and tool work and count toward usage.',
-  Hybrid:'The director keeps ongoing work in departments and may use subagents for independent assignments. No department can delegate.',
+  'Studio chats':'The Director gives each independent job one owner, a test and a clear handoff.',
+  'One chat':'One ongoing creative conversation, with approved execution delegated.',
+  Departments:'Reuse domain specialists for related gameplay, art and testing work.',
+  'Specialists as needed':'Native workers and tools execute on focused scopes with independent evidence.',
+  Hybrid:'Use recurring owners for context and native workers for ready independent tasks.',
   'Help me choose':'The director asks about gameplay, art, devices and budget, compares credible options using official documentation, and proposes a test before you commit.'
 };
-const teamLabels = {'Studio chats':'Departments + worker chats', Departments:'Departments only','Specialists as needed':'Director + subagents', Hybrid:'Departments + subagents'};
+const teamLabels = {'Studio chats':'Director and workers', 'One chat':'One Director conversation', Departments:'Recurring specialists','Specialists as needed':'Match specialists to tasks', Hybrid:'Specialists and native workers'};
 const choose = (key,value) => key==='Team' ? teamLabels[value] : names[value] || value;
 const keyId = key => key.toLowerCase().replaceAll(' ','-');
 const el = (tag, text, cls) => {
@@ -157,7 +157,7 @@ function recommendation(){
   return {
     model:'Your current model',
     effort:choices.Reasoning==='Follow my settings'?'Keep your effort':'Default for the interview',
-    speed:'Standard'
+    speed:'Keep your speed'
   };
 }
 function cost(){
@@ -179,11 +179,11 @@ function summary(){
   $('settings').classList.toggle('modified',modified);
   $('tag').textContent=modified?'Custom settings':'Studio workflow';
   $('summaryTitle').textContent=locked()?'Continue your project':'From idea to release';
-  $('explain').textContent=locked()?'The director follows the current scope and approved team.':'Review a complete game bible and a roadmap from M0 to M100. Every feature gets a milestone and a test. Building waits for your approval.';
+  $('explain').textContent=locked()?'The Director delegates work within the current approved scope.':'Set up the studio, discuss your idea, then review your master plan. Your approval starts work on the first playable outcome.';
   const list=[];
   if(!locked()) list.push(['Interview',choices.Interview],['First build',choices['First goal']],['Team',choose('Team',choices.Team)]);
   list.push(['Reasoning',choices.Reasoning],['Speed','Standard advised'],['Playtest',choices['Playtest evidence']]);
-  if(choices.Priority!==defaults.Priority)list.push(['Saved priority',choices.Priority]);
+  if(choices.Priority!==defaults.Priority)list.push(['Saved priority',choices.Priority==='Save usage'?'Avoid waste':choices.Priority]);
   $('summary').replaceChildren(rows(list));
   $('billing').textContent = cost();
   $('usage').href = plan==='API' ? 'https://openai.com/api/pricing/' : 'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan';
@@ -358,8 +358,8 @@ function draft(){
     const previous=editable.map(k=>options[k][project.choices[k]]).join(' ');
     return project.draft.replace(previous,()=>editable.map(line).join(' '));
   }
-  return '$new-game\n'+Object.keys(options).filter(key=>key!=='Destination'||choices.Engine==='Help me choose').map(line).join(' ')+' '+studio.bible+' '+studio.guard+' '+studio.approval+
-    '\n\n'+($('visuals').value.trim()?'Visual direction: '+$('visuals').value.trim()+'\n':'')+($('idea').value.trim() || 'Resume my interview or ask for my game idea.');
+  return '$new-game Finish engine-independent setup before discussing or planning the game.\n'+Object.keys(options).filter(key=>key!=='Destination'||choices.Engine==='Help me choose').map(line).join(' ')+' '+studio.bible+' '+studio.guard+' '+studio.approval+
+    '\n\n'+($('visuals').value.trim()?'Visual direction: '+$('visuals').value.trim()+'\n':'')+($('idea').value.trim() || 'Once setup is verified, ask for my game idea.');
 }
 function copyButton(id,label){
   const button=el('button',label,'link');button.dataset.copy=id;return button;
@@ -371,13 +371,13 @@ function renderReview(){
   header.append(el('h2',name),edit);
   const dl=el('dl');
   const info=[];
-  if(locked())info.push(['Status',project.phase],['Scope & team','Keep existing plan']);
+  if(locked())info.push(['Status',project.phase],['Scope','Keep existing plan']);
   else {
     info.push(['Game view',choices.View],['Art style',choices['Art style']],['Engine',choices.Engine]);
     if(choices.Engine==='Help me choose')info.push(['Release',choose('Destination',choices.Destination)]);
     info.push(['First build',choices['First goal']],['Interview',choices.Interview],['Team',choose('Team',choices.Team)]);
   }
-  if(choices.Priority!==defaults.Priority)info.push(['Saved priority',choices.Priority]);
+  if(choices.Priority!==defaults.Priority)info.push(['Saved priority',choices.Priority==='Save usage'?'Avoid waste':choices.Priority]);
   info.push(...['Reasoning','Fast mode advice','Playtest evidence'].map(k=>[k,choices[k]]));
   dl.append(rows(info));
   $('overview').replaceChildren(header);
@@ -385,11 +385,7 @@ function renderReview(){
   if(!locked())$('overview').append(el('p',$('idea').value.trim() || 'Ask for my idea in chat.'));
   if(!locked() && $('visuals').value.trim())$('overview').append(el('p','Visual direction · '+$('visuals').value.trim()));
   $('overview').append(dl);
-  if(!locked()){
-    const optIn=['Hybrid','Specialists as needed'].includes(choices.Team);
-    if(local && !project)$('overview').append(el('p',optIn?'This new project will enable Codex subagent tools. Only the director should assign them after approval.':'Subagent tools will be disabled in the new project. Separate chat tools depend on your client.'));
-    else if(optIn)$('overview').append(el('p','This draft proposes subagents. Check that the project allows them in Codex. Existing configuration is unchanged.'));
-  }
+
   const {model,effort,speed}=recommendation();
   const codex=el('li');
   codex.append(el('strong',model+' · '+effort+' · '+speed+'. '),
@@ -403,7 +399,7 @@ function renderReview(){
   $('instructions').textContent = [
     'Follow my instructions and preserve existing work. Ask about genuine blockers. Label assumptions and explain important tradeoffs in plain language.',
     options.Priority[choices.Priority], options.Reasoning[choices.Reasoning],options['Fast mode advice'][choices['Fast mode advice']],
-    locked()?'Follow approved staffing.':options.Team[choices.Team],
+    locked()?'Delegate approved execution to workers and tools.':options.Team[choices.Team],
     'Give each task one owner. Verify actual behavior and report what passed, failed or remains untested. Never invent capabilities or results.'
   ].join(' ');
   $('draft').textContent=draft();
@@ -415,9 +411,7 @@ function renderReview(){
   }
   reason('Speed.', 'Each worker gets the relevant requirements, owned files and a focused test. A single integration owner checks the combined build. Repeat checks when inputs change or evidence is missing.');
   if(choices.Reasoning!=='Follow my settings'){
-    reason('Model & effort.',choices.Priority==='Save usage'
-      ? 'Start with an efficient option in your model picker. Increase effort only when the task requires it.'
-      : 'Start the interview at default effort. For hard engine or architecture choices, consider GPT-6.3 Astra if available. Increase effort for difficult tradeoffs. Ultra can add agents and use more allowance, so skip it for routine edits.');
+    reason('Model & effort.', 'Keep your selected model and speed. Match reasoning to complexity, uncertainty and impact.');
   }
   reason('Account & speed.',plans[plan]+' '+tips['Fast mode advice'][choices['Fast mode advice']]);
   if(!locked()){
@@ -468,7 +462,7 @@ function navigate(n){
   });
   $('heading').textContent=[locked()?'Adjust your workflow':'Describe your game','Review your setup'][step];
   $('subtitle').textContent=[
-    locked()?'Keep the existing plan and adjust your working preferences.':'Start with a sentence. Your director will help turn it into a game plan.',
+    locked()?'Keep the existing plan and adjust your working preferences.':'You can save an idea now or discuss it with your Director after setup.',
     local?'The launcher prepares a draft. Set the model, effort and chat title yourself in Codex.':'Copy a draft for your game folder. This page cannot create files or change Codex settings.'
   ][n];
   $('next').hidden=n===1;

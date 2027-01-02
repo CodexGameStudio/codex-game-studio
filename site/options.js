@@ -2,8 +2,8 @@
 const studio = {
   "options": {
     "Interview": {
-      "Guided": "Offer a handoff by question 10.",
-      "Quick": "Ask at most three key questions, then propose all remaining decisions.",
+      "Guided": "Develop the idea through a natural conversation.",
+      "Quick": "Ask only the next design question that materially affects the game.",
       "Draft for me": "I delegate the remaining design decisions. Go straight to a proposed plan."
     },
     "Engine": {
@@ -15,11 +15,11 @@ const studio = {
       "Other": "Ask which other engine I prefer."
     },
     "Team": {
-      "Studio chats": "After approval use one project. Only the director assigns work to recurring departments or temporary worker chats as needed. No subagents.",
-      "Specialists as needed": "Only the director may propose temporary subagents for independent work after approval. Handle simple tasks directly.",
-      "One chat": "Work in one chat without delegation.",
-      "Departments": "Propose persistent department chats for recurring work. Only the director delegates. No subagents.",
-      "Hybrid": "Propose department chats plus director-only subagents for bounded work after approval. Departments never delegate."
+      "Studio chats": "After approval the Director delegates executable work to independent workers or tools.",
+      "Specialists as needed": "After approval delegate to matched specialists and tools.",
+      "One chat": "Keep one Director chat. Delegate executable work after approval.",
+      "Departments": "Delegate recurring work to domain specialists after approval.",
+      "Hybrid": "Use available domain specialists and native workers for approved work."
     },
     "First goal": {
       "Director recommends": "Recommend a small first build to test the biggest risk.",
@@ -32,7 +32,7 @@ const studio = {
       "Explain as we go": "Explain each milestone and test result in beginner-friendly language."
     },
     "Reasoning": {
-      "Match the task": "Match reasoning to risk. Handle simple work directly.",
+      "Match the task": "Match reasoning to uncertainty, coupling, and consequences.",
       "Extra risk review": "Review edge cases and alternatives before high-impact or hard-to-reverse changes.",
       "Follow my settings": "Use my selected reasoning settings without suggesting changes."
     },
@@ -60,7 +60,7 @@ const studio = {
       "Speed": "Shorten the path to a tested playable result. Defer optional polish.",
       "Quality": "Prioritize feel and presentation. Review player-facing changes against the approved direction.",
       "Full review": "Audit each change against scope, edge cases and regressions. Record evidence and gaps.",
-      "Save usage": "Minimize usage. Read only relevant files, reuse evidence when valid and keep essential tests."
+      "Save usage": "Avoid duplicate work and reuse applicable evidence. Prioritize speed, quality, and the player experience."
     },
     "View": {
       "Help me choose": "Recommend a camera and dimension.",
