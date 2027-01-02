@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game projects · Development dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e13;--panel:#13171f;--line:#282e38;--muted:#a1aabc;--faint:#878fa1;--fg:#f0f3f9;--lime:#c8f68b;--warm:#f6b964;--blue:#8fbaff;--coral:#f59586;--mono:'Cascadia Mono',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",Arial,sans-serif}button,select,a{font:inherit;color:inherit;cursor:pointer}button,select,.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none;font-size:13px;font-weight:500;background:#1d232e;border:1px solid #343b48;border-radius:7px;padding:7px 11px;min-height:33px}button:not(:disabled):hover,a.button:hover,select:hover{filter:brightness(1.17);border-color:#778197}button:disabled{opacity:.55;cursor:wait}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}.icon{width:16px;height:16px;vertical-align:middle;flex-shrink:0}button.square,.button.square{width:34px;padding:0}.primary{background:var(--lime);color:#13220d;border-color:transparent;font-weight:650}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}header{border-bottom:1px solid var(--line);background:#10141a}header>div,main{max-width:1860px;padding:0 clamp(14px,2.5vw,52px);margin:0 auto}header>div{min-height:68px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.brand{font-weight:730;font-size:20px;letter-spacing:-.75px}.mark{background:var(--lime);color:#142113;border-radius:9px;height:34px;width:34px;display:grid;place-items:center}.root{font:12px var(--mono);color:var(--muted);padding-left:16px;border-left:1px solid #3e4550;margin-left:8px;max-width:30vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.muted,small{color:var(--muted)}small{font-size:12px}.dot{height:7px;width:7px;background:currentColor;border-radius:100%;flex-shrink:0;display:inline-block}#signal{font-size:12px;color:var(--lime);margin-right:7px}#signal.wait{color:var(--warm)}#signal.bad{color:var(--coral)}
+main{padding-bottom:24px}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.75px;font-weight:600}h2{font-size:16px;font-weight:620;letter-spacing:-.28px}.title{margin:17px 0 13px}.panel{border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}.metrics{display:grid;grid-template-columns:repeat(3,1fr) 1.35fr 1.25fr;gap:1px;background:var(--line);margin-bottom:15px}.metric{background:var(--panel);padding:13px 18px 14px;min-width:0}.metric label{font-size:12px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:5px}.metric strong{font-size:26px;font-weight:600;letter-spacing:-.7px;line-height:1.15;font-variant-numeric:tabular-nums}.metric .inline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.metric .tag{font:12px var(--mono);color:var(--muted);overflow-wrap:anywhere}.metric .compact{font-size:21px;line-height:1.4;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.toolbar{padding:12px 16px;flex-wrap:wrap;min-height:55px;border-bottom:1px solid var(--line);gap:12px}.headIcon{display:flex;align-items:center;gap:9px}.headIcon .icon{color:var(--muted);width:18px;height:18px}.tabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.tabs button{background:transparent;border:1px solid transparent;color:var(--muted);min-height:28px;padding:4px 10px;border-radius:6px;font-size:12px}.tabs button[aria-pressed=true]{background:#2a313d;color:#fff}.tabs button:hover{color:#fff}.table{max-height:clamp(177px,25vh,310px);overflow:auto;scrollbar-width:thin;scrollbar-color:#465065 transparent}table{border-collapse:collapse;text-align:left;width:100%;font-size:13px}th{position:sticky;z-index:1;top:0;background:#161b24;font-weight:550;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}th,td{padding:8px 16px}td{border-top:1px solid #242a33}tr:first-of-type td{border:0}td:first-child{width:115px}td:nth-child(2){width:107px}td:nth-child(3){width:85px}td:last-child{width:160px}td:nth-child(4){overflow-wrap:anywhere}tbody tr:hover{background:#1a202a}.id,.worker{font:12px var(--mono);color:var(--muted)}.worker span{color:var(--blue)}.label{display:inline-flex;gap:7px;align-items:center;font-size:12px}.label .dot{width:6px;height:6px}.Active{color:var(--warm)}.Ready{color:var(--blue)}.Blocked{color:var(--coral)}.subtle{background:transparent;border-color:var(--line);color:var(--muted);font-size:12px}.empty{color:var(--muted);text-align:center;padding:24px}.graphs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.graph{min-width:0;display:flex;flex-direction:column}.graph .toolbar{padding:14px 16px}.graph h2{margin-bottom:2px}.graph .toolbar small{display:block}.view{flex:1;min-height:350px;height:clamp(350px,42vh,740px);position:relative;background:#0f131b}.view iframe{display:block;border:0;width:100%;height:100%;position:absolute;inset:0;background:#101320}.none{padding:32px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);line-height:1.8}.none b{color:var(--fg)}.foot{border-top:1px solid var(--line);padding:10px 15px;flex-wrap:wrap;min-height:41px}.foot small{font-size:11.5px}.graph .view{flex:auto}.graph.large{position:fixed;z-index:5;inset:8px;box-shadow:0 0 0 100vmax rgba(5,7,10,.94)}.large .view{min-height:0;flex:1}body:has(.large){overflow:hidden}footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:12px;color:var(--faint);flex-wrap:wrap}.message{padding:10px 14px;margin-bottom:13px;background:#1b2823;border-radius:9px;line-height:1.55;color:var(--lime);overflow-wrap:anywhere}.message.err{color:#ffbaad;background:#331e1e}dialog{background:#171c25;color:var(--fg);width:min(960px,95%);border:1px solid #424955;border-radius:14px;padding:0}dialog::backdrop{background:#06080ed9}pre{font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:20px;max-height:65vh;overflow:auto}#details{min-width:0}#details .icon{color:var(--lime)}[hidden]{display:none!important}
+@media(min-width:1560px){.view{min-height:490px}.table{max-height:332px}}@media(max-width:1100px){.graphs{grid-template-columns:1fr}.view{height:480px}.root{display:none}.metric{padding:14px}.metric .inline{gap:4px}}@media(max-width:710px){.brand{font-size:18px}header>div{gap:12px}.title{align-items:center}.brand .mark{width:30px;height:30px}.metrics{grid-template-columns:repeat(6,1fr)}.metric{padding:10px 12px;grid-column:span 2}.metric:nth-child(n+4){grid-column:span 3}.metric label{font-size:11px}.metric .compact{font-size:17px}.metric strong{font-size:22px}.metric .tag{font-size:11px}h1{font-size:20px}.table{max-height:330px}table,tbody{display:block}thead{display:none}tbody tr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:10px 14px}td,td:first-child,td:last-child,td:nth-child(n){padding:0;width:auto;border:0}td:nth-child(4){width:100%;order:5}td:last-child{margin-left:auto}.worker{font-size:11px}.toolbar,.graph .toolbar{padding:11px 12px}.tabs{gap:0}.tabs button{padding:4px 7px}.row.controls{flex-wrap:wrap;gap:6px}.view{height:420px}#signal{margin-right:0}.graph .toolbar{gap:8px}.toolbar h2{font-size:15px}.title .subtle{font-size:12px;padding:5px 9px}.graphs{gap:12px}}
+/* Project navigation */
+header .brand{min-width:0;flex:1;letter-spacing:normal}
+#project{font-size:16px;font-weight:630;padding:7px 28px 7px 10px;max-width:min(34vw,380px);text-overflow:ellipsis;overflow:hidden}
+#project option{background:var(--panel)}
+#root{font-weight:400;max-width:24vw}
+#manage{font-size:18px;letter-spacing:1px}
+#add{background:transparent;color:var(--lime);border:1px solid #3d4e3b}
+#add:hover{background:#243024}
+#projectForm{padding:20px;display:grid;gap:16px}#projectDialog{max-width:540px}
+#projectForm>p{line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+#projectForm input{min-width:50px;flex:1}
+input{font:inherit;color:var(--fg);border:1px solid #383f4e;border-radius:7px;background:#0e1219;padding:8px 11px;min-height:34px}
+input::placeholder{color:#98a2b6}input:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+#formError{color:#ffb1a4}#formButtons{flex-wrap:wrap;justify-content:flex-end}
+#forget{color:var(--coral);margin-right:auto}
+.blank{text-align:center;padding:55px 20px}.blank p{margin:8px 0 20px;color:var(--muted)}
+#metrics{grid-template-columns:repeat(4,1fr) 1.5fr 1.3fr}.Closed{color:var(--lime)}.Open{color:#b2bccc}
+#queueNote{padding:8px 16px;border-top:1px solid var(--line);display:block}
+#history{margin-top:16px}#history .toolbar{padding:14px 16px}
+.historyTools{flex-wrap:wrap;gap:8px}.historyTools input{width:225px;font-size:13px}.historyTools select{max-width:200px}
+#historyMeta{display:block;margin-top:2px}
+#historyError{padding:10px 16px;background:#30261b;color:#ffd29b;overflow-wrap:anywhere;font-size:13px}
+#progressGrid{display:grid;grid-template-columns:minmax(240px,1.18fr) .50fr .55fr 1.55fr;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+#progressGrid>div{min-width:0;background:#11161e;padding:15px 20px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+#progressGrid b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.45px}
+#progressGrid small{font-size:12px;letter-spacing:.1px}#summary b{color:var(--lime)}
+.track{height:6px;border-radius:5px;overflow:hidden;background:#303945}
+.track i{display:block;height:100%;background:var(--lime);border-radius:5px}
+#bars{display:flex;align-items:flex-end;gap:5px;height:40px}
+#bars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;min-width:0;color:#c6d4ca;text-align:center;font:10px var(--mono)}
+#bars i{display:block;border-radius:3px 3px 1px 1px;background:#96c678;min-height:3px}
+#bars .nil{background:#364150}#bars>div:last-child i:not(.nil){background:var(--lime)}
+#bars>div:hover i{background:var(--blue)}#bars span{line-height:10px}
+#historyRows{max-height:305px;overflow:auto;scrollbar-width:thin;scrollbar-color:#465065 transparent}
+.hrow{display:grid;grid-template-columns:169px 105px minmax(0,1fr) minmax(80px,14%);padding:11px 16px;gap:14px;align-items:center;font-size:13px;border-bottom:1px solid #242a33}
+.hrow:last-child{border-bottom:0}.hrow:hover{background:#19212b}
+.hrow time{font-size:12px;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.hrow time i{width:7px;height:7px}.hrow code{color:var(--blue);font:12px var(--mono);overflow-wrap:anywhere}
+.hrow .work{overflow-wrap:anywhere}.hrow details{margin-top:3px;font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.hrow details summary{cursor:pointer;color:#b5c8df;display:list-item}.hrow .person{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+#paging button{padding:3px 11px;min-height:28px}#paging button:disabled{cursor:default}
+#historyInfo{font-size:12px}#history .foot{padding:10px 16px}#activityLabel{font-weight:500}
+@media(max-width:1120px){#root{display:none}#metrics{grid-template-columns:repeat(4,1fr) 1.5fr 1.35fr}.metric .compact{font-size:18px}#progressGrid>div{padding:14px}#progressGrid{grid-template-columns:1.3fr .55fr .64fr 1.6fr}.hrow{grid-template-columns:160px 85px minmax(0,1fr) minmax(74px,12%);gap:10px}}
+@media(max-width:850px){header .brand{flex-basis:100%}#project{max-width:50vw}#root{display:block}
+#progressGrid{grid-template-columns:1fr 1fr 1fr}#progressGrid>div:first-child{grid-column:span 3}
+#progressGrid>div:last-child{grid-column:auto}#progressGrid{grid-template-columns:1fr 1fr 1.8fr}
+#metrics{grid-template-columns:repeat(4,1fr)}#metrics .metric{grid-column:span 1}#metrics .metric:nth-child(n+5){grid-column:span 2}
+.hrow{grid-template-columns:155px 80px minmax(0,1fr)}.hrow .person{display:none}}
+@media(max-width:650px){#root{display:none}.brand{gap:6px}#project{min-width:0;flex:1;max-width:none;font-size:14px;padding:6px}#add{font-size:12px;padding:5px 7px}
+#metrics .metric{padding:10px 8px}.metric label{gap:5px}
+#history .toolbar{padding:12px}.historyTools{width:100%}.historyTools input{width:100%;min-width:0}.historyTools select{flex:auto;max-width:56%}
+#progressGrid{grid-template-columns:1fr 1fr}#progressGrid>div:first-child,#progressGrid>div:last-child{grid-column:span 2}#progressGrid>div{padding:11px 13px;gap:5px}#progressGrid b{font-size:20px}
+.hrow{grid-template-columns:auto minmax(0,1fr);gap:6px 12px;padding:12px 14px}.hrow .work{grid-column:span 2}.hrow code{text-align:right}#paging{margin-left:auto}
+#projectForm{padding:14px}#historyRows{max-height:385px}.row.controls{width:100%;justify-content:space-between}#signal{font-size:11px}
+}
+@media(max-width:390px){.controls select,.controls button{font-size:12px;padding:6px}header .mark{display:none}.title{gap:6px}.title h1{font-size:18px}.title .icon{display:none}#metrics .metric label{font-size:10.5px}}
+#toHistory{border:0;display:block;white-space:normal;text-align:left;border-radius:0;line-height:1.45}#toHistory strong{color:var(--lime)}
+#toHistory:focus-visible{outline-offset:-3px}.metricLabel{color:var(--muted);display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:5px}#toHistory:hover{background:#202a24}
+@media(max-width:650px){.metricLabel{font-size:10.5px;gap:4px}}
+#history{scroll-margin-top:15px}.historyTools{min-width:0}#projectDialog{overflow-wrap:anywhere}
+#impactReport { padding: 12px 18px 18px; display: grid; gap: 10px; }
+#impactReport dl { display: grid; grid-template-columns: minmax(100px, 1fr) 3fr; gap: 8px 16px; margin: 0; }
+#impactReport dt { font-weight: 630; }
+#impactReport dd { margin: 0; overflow-wrap: anywhere; }
+#impactReport ul { margin: 3px 0; padding-left: 20px; overflow-wrap: anywhere; }
+@media(max-width: 480px) { #impactReport dl { display: block; } #impactReport dd { margin-bottom: 8px; } }
+</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 1 0-2.2 6.7M20 4v7h-7"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+<symbol id="i-graph" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.6 7.7 6.4 15.3M13.4 7.7l4.2 7.6M8 18h8"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></symbol>
+<symbol id="i-raw" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<header><div class="row between"><div class="row brand"><span class="mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 5v14M10 5v14M15 5v14M20 5v14M2 16 22 8"/></svg></span><select id="project" aria-label="Switch project" title="Switch project" disabled><option>Game projects</option></select><button id="manage" class="square" title="Project settings" aria-label="Project settings" disabled>···</button><button id="add">+ Add project</button><span class="root" id="root"></span></div>
+<div class="row controls"><span class="row wait" id="signal"><i class="dot"></i><span id="sync">Connecting</span></span>
+<select id="interval" title="Automatic status refresh" aria-label="Automatic status refresh"><option value="30">Every 30s</option><option value="60">Every 1 min</option><option value="120">Every 2 min</option><option value="0">Manual</option></select>
+<button id="refresh"><span data-icon="refresh"></span>Refresh</button></div></div></header>
+<main>
+<div class="message err" role="alert" id="notice" hidden></div>
+<section class="blank" id="welcome" hidden><h1>Choose your game folder</h1><p>Add a local project to view its development history.</p><button class="primary" id="firstProject">Add your first project</button></section>
+<div id="workspace">
+<div class="row between title"><h1>Development overview</h1><button class="subtle" id="details"><span data-icon="raw"></span>Raw output</button></div>
+<div class="message err" id="error" role="alert" hidden></div>
+<section class="metrics panel" id="metrics"></section>
+<section class="panel" id="queue"><div class="row between toolbar"><h2 class="headIcon"><span data-icon="list"></span>Current assignments</h2><div class="tabs" id="tabs"></div></div>
+<div class="table"><table id="assignments"><thead><tr><th>State</th><th>Task ID</th><th>Priority</th><th>Assignment</th><th>Worktree</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Reading workflow status…</div></div><small id="queueNote" hidden></small></section>
+<section id="history" class="panel" aria-label="Progress history">
+ <div class="row between toolbar">
+  <div><h2 class="headIcon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a9 9 0 1 1 1 7M4 4v6h6m2-3v6l4 2"/></svg><span id="historyTitle">Progress history</span></h2><small id="historyMeta">Reading project records…</small></div>
+  <div class="row historyTools" id="historyTools" hidden>
+   <input type="search" id="query" aria-label="Search history" placeholder="Search title, task ID or worker">
+   <select id="milestone" aria-label="Filter by milestone"><option value="">All milestones</option></select>
+   <select id="days" aria-label="Filter history by date"><option value="0">All time</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+  </div>
+ </div>
+ <div id="historyError" role="status" hidden></div>
+ <div id="progressGrid" hidden>
+  <div id="summary"><small id="scope">Closed tasks</small><div class="row between"><b id="portion">—</b><small id="percent"></small></div><div class="track" id="track"><i id="fill"></i></div></div>
+  <div><small id="todayLabel">Closed today</small><b id="todayCount">—</b></div>
+  <div><small>Last 7 days</small><b id="weekCount">—</b></div>
+  <div><div class="row between"><small id="activityLabel">Closures by day</small><small id="barRange"></small></div><div id="bars" role="img" aria-label="Activity for 14 days"></div></div>
+ </div>
+ <div id="historyRows"></div>
+ <div class="empty" id="historyEmpty">Checking for recorded work…</div>
+ <div class="foot row between" id="historyFoot" hidden><small id="historyInfo"></small><div id="paging" class="row"><button id="prev" class="subtle">Newer</button><small id="pageNumber"></small><button id="next" class="subtle">Older</button></div></div>
+</section>
+
+<section id="impact" class="panel" hidden aria-labelledby="impactTitle">
+  <div class="toolbar"><h2 id="impactTitle">Cross-system impact</h2><small id="impactTime"></small></div>
+  <div id="impactReport"></div>
+</section>
+<div class="graphs" id="graphs"></div>
+<footer><span id="coverage"></span><span>Local session · Graphs show saved exports</span></footer></div>
+</main>
+<dialog id="projectDialog">
+ <form id="projectForm">
+  <div class="row between"><h2 id="formTitle">Add project</h2><button type="button" id="cancelForm" class="square" aria-label="Cancel"><span data-icon="x"></span></button></div>
+  <p id="explain"></p>
+  <div id="pathBox"><label for="projectPath" id="pathLabel"></label><div class="row" style="margin-top:7px"><input id="projectPath" autocomplete="off" spellcheck="false"><button id="browse" type="button">Browse…</button></div></div>
+  <p id="formError" role="alert" hidden></p>
+  <div id="formButtons" class="row"><button type="button" id="forget" class="subtle">Remove from list</button><button type="submit" id="saveProject" class="primary">Add &amp; switch</button></div>
+ </form>
+</dialog>
+<dialog id="term"><div class="toolbar row between"><h2>Workflow output</h2><button class="square" title="Close" aria-label="Close" id="close"><span data-icon="x"></span></button></div><pre id="raw"></pre></dialog>
+<script>
+'use strict';
+const el = id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=k=>'<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><use href="#i-'+k+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(s=>s.outerHTML=icon(s.dataset.icon));
+let filter='All',state={},lastRaw,taskList=[],counts={},timer,reading=false,offline=false;
+const baseCategories=['Active','Ready','Blocked'];let categories=baseCategories;
+const stamp=v=>new Date(v).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const number=v=>v==null?'—':Number(v.toString().replace(/,/g,'')).toLocaleString();
+function parse(raw){
+ const tasks=[],count={};let section='',last=null;
+ for(const line of raw.split(/\r?\n/)){
+  const match=line.match(/^\s*(Active|Ready|Blocked|Open)\s*\(([\d,]+)\)\s*:?/i);
+  if(match){section=[...baseCategories,"Open"].find(x=>x.toLowerCase()===match[1].toLowerCase());count[section]=Number(match[2].replace(/,/g,''));last=null;continue}
+  if(/^\s*(?:Nx|Last validation|Integration|Completed|Closed|Validated|Recent|Deferred)\b\s*[:(]/i.test(line)){section='';last=null}
+  if(!section)continue;
+  const task=line.trim().match(/^(?:[-*•]\s*)?([\w.]+-[\w.-]+)\s+(?:(P\d+)\s+)?(.+)$/i);
+  if(task){last={st:section,id:task[1],pr:task[2]||'—',title:task[3]};tasks.push(last)}
+  else if(last&&line.trim()&&/^\s+/.test(line)){last.title+=' '+line.trim()}
+ }
+ for(const t of tasks){
+  let m=t.title.match(/\s+((?:[a-z]+-)?[a-f0-9]{7,}-[a-f0-9-]{15,})\s+(.+)$/i);
+  if(m){t.owner=m[1];t.path=m[2];t.title=t.title.slice(0,m.index)}
+  else if((m=t.title.match(/\s+([a-z]:[\\/].*)$/i))){t.path=m[1];t.title=t.title.slice(0,m.index)}
+  if(t.path){const p=t.path.split(/[\\/]/).filter(Boolean);const j=p.lastIndexOf('worktrees');t.wt=p[j>=0?j+1:p.length-1]}
+ }
+ const nx=raw.match(/Nx:\s*([\d,]+)\s+projects?,?\s+([\d,]+)\s+dependencies/i);
+ const val=raw.match(/Last validation:\s*([^\s]+)(?:[ \t]+([a-f\d]{7,64}))?/i);
+ const integration=raw.match(/Integration:[ \t]*(\S+)(?:[ \t]+([a-f0-9]{7,64}))?([^\r\n]*)/i);
+ return {tasks,count,nx,val,integration,coverage:raw.match(/([\d,]+) without a direct fixture reference/i)?.[1]};
+}
+function renderStatus(raw){
+ const p=parse(raw);taskList=p.tasks;counts=p.count;
+ categories=counts.Open>0?[...baseCategories,'Open']:baseCategories;
+ if(!categories.includes(filter))filter='All';
+ let html=baseCategories.map(name=>'<div class="metric"><label><i class="dot '+name+'"></i>'+name+'</label><strong>'+number(counts[name])+'</strong></div>').join('');
+ html+='<button class="metric" id="toHistory" title="Go to progress history"><span class="metricLabel"><i class="dot Closed"></i>Closed ↘</span><strong id="closedMetric">—</strong></button>';
+ const v=p.val?.[1]||'—',b=p.integration?.[1]||'—';
+ const metric=(title,value,note,color)=>'<div class="metric"><label>'+esc(title)+'</label><div class="inline"><strong class="compact" style="color:'+color+'">'+esc(value)+'</strong><span class="tag">'+esc(note)+'</span></div></div>';
+ html+=metric('Last validation',v.charAt(0).toUpperCase()+v.slice(1),p.val?.[2]?.slice(0,8),/^pass/i.test(v)?'var(--lime)':/^fail/i.test(v)?'var(--coral)':'inherit');
+ html+=metric('Integration',b,p.integration?.[2]?.slice(0,8),'inherit');
+ el('metrics').innerHTML=html;
+ el('toHistory').onclick=()=>{el('history').scrollIntoView({block:'start'});if(!el('historyTools').hidden)el('query').focus({preventScroll:true})};
+ el('coverage').textContent=p.coverage?number(p.coverage)+' projects without a direct fixture reference':'';
+ el('nxInfo').textContent=p.nx?number(p.nx[1])+' projects · '+ number(p.nx[2])+' dependencies':'Project and system relationships';
+ renderList();
+}
+function renderList(){
+ const list=taskList.filter(x=>filter==='All'||x.st===filter);
+ el('tabs').innerHTML=['All',...categories].map(name=>'<button aria-pressed="'+(filter===name)+'" data-filter="'+name+'">'+(name==='All'?'All current':name)+'</button>').join('');
+ el('rows').innerHTML=list.map(t=>'<tr><td><span class="label '+t.st+'"><i class="dot"></i>'+t.st+'</span></td><td class="id">'+esc(t.id)+'</td><td class="id">'+esc(t.pr)+'</td><td>'+esc(t.title)+'</td><td class="worker" title="'+esc([t.owner,t.path].filter(Boolean).join(' · '))+'">'+(t.wt?'<span>'+esc(t.wt)+'</span>':'—')+'</td></tr>').join('');
+ const fullyParsed=categories.every(cat=>counts[cat]===taskList.filter(x=>x.st===cat).length);
+ el('empty').hidden=fullyParsed&&list.length>0;
+ el('empty').textContent=!state.checked?'Waiting for a successful status refresh.':!fullyParsed?'Some status lines could not be mapped. See Raw output for the full report.':'No '+(filter==='All'?'':filter.toLowerCase()+' ')+'assignments.';
+ el('assignments').hidden=!list.length;
+}
+el('tabs').onclick=e=>{if(e.target.dataset.filter){filter=e.target.dataset.filter;renderList()}};
+for(const [name,title,desc,file] of [['beads','Task dependencies','Beads · Saved task graph','beads-tasks.html'],['nx','System dependencies','Project and gameplay relationships','dependencies.html']]){
+ el('graphs').insertAdjacentHTML('beforeend','<section id="'+name+'" class="graph panel"><div class="toolbar row between"><div><h2>'+title+'</h2><small id="'+name+'Info">'+desc+'</small></div><div class="row">'+(name==='nx'?'<button class="primary" id="regen">'+icon('refresh')+'Regenerate graphs</button>':'')+'<a class="button square" title="Open export in a new tab" aria-label="Open '+title+'" id="'+name+'Open" target="_blank" rel="noopener noreferrer" hidden>'+icon('open')+'</a><button class="square expand" title="Expand" aria-label="Expand '+title+'">'+icon('expand')+'</button></div></div><div class="view"><div class="none" id="'+name+'Empty"><b>Waiting for '+file+'</b><small>Expected in .studio/flow</small></div><iframe hidden sandbox="allow-scripts allow-same-origin allow-downloads" id="'+name+'View" title="'+title+'"></iframe></div><div class="foot row between"><small id="'+name+'Time"></small><small>'+file+'</small></div></section>');
+ const panel=el(name),btn=panel.querySelector('.expand');btn.onclick=()=>{const full=panel.classList.toggle('large');btn.innerHTML=icon(full?'x':'expand');btn.title=full?'Restore':'Expand';btn.setAttribute('aria-label',btn.title+' '+title)};
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.large .expand')?.click()});
+function syncGraph(name,info,force=false){
+ const frame=el(name+'View'),link=el(name+'Open');
+ if(!force&&frame.dataset.version===info.version)return;
+ frame.dataset.version=info.version;frame.hidden=link.hidden=!info.version;el(name+'Empty').hidden=!!info.version;
+ el(name+'Time').textContent=info.version?'Exported '+stamp(info.time):'Export unavailable';
+ if(info.version){const url=info.url+'?v='+info.version;frame.src=link.href=url}
+ else if(frame.hasAttribute('src'))frame.removeAttribute('src');
+}
+let pageIndex=0, lastHistory=-1, selected='', lastDay='', formAction='add';
+const pageSize=20;
+const when=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const shortDate=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});
+function dayOf(ms){
+ const d=new Date(ms);
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+}
+function groupFor(title){
+ const m=String(title).match(/^\s*\[?(M\d+[a-z]*)(?=[.\s\-:\]\/_]|$)/i);
+ return m?m[1].toUpperCase():'_';
+}
+function dateValue(date){
+ const n=Date.parse(String(date||''));
+ return Number.isFinite(n)&&n>-62135596800000?n:NaN;
+}
+function renderHistory(){
+ const type=state.source, isBd=type==='beads', isGit=type==='git', isVal=type==='validation';
+ const all=state.history||[], today=dayOf(Date.now());
+ const group=el('milestone').value, days=+el('days').value, keyword=el('query').value.trim().toLowerCase();
+ const scoped=all.filter(r=>!group||groupFor(r.title)===group);
+ const events=scoped.filter(r=>!isBd||r.status==='closed').map(r=>{
+   const ms=dateValue(r.date);return {...r,ms,day:dayOf(ms)};
+ });
+ events.sort((a,b)=>(Number.isFinite(b.ms)?b.ms:-Infinity)-(Number.isFinite(a.ms)?a.ms:-Infinity));
+ const dated=events.filter(x=>Number.isFinite(x.ms));
+ const count=n=>dated.filter(x=>x.day<=today&&today-x.day<n).length;
+ const missing=events.length-dated.length;
+ el('historyTitle').textContent=isGit?'Commit history':isVal?'Recent validations':'Progress history';
+ const source=isBd?'Beads · Closed tasks by date':isGit?'Git · Up to 250 recent commits on this branch':isVal?'Workflow · Validation records only':'No history source connected';
+ el('historyMeta').textContent=source+(state.historyAt?' · '+(state.historyStale?'Last successful read ':'Read ')+stamp(state.historyAt):'');
+ el('historyTools').hidden=!type;
+ el('days').hidden=isVal;
+ el('days').options && (el('days').options[0].textContent=isGit?'All loaded':'All time');
+ el('progressGrid').hidden=!isBd&&!isGit;
+ el('scope').textContent=isGit?'Commits loaded':(group?(group==='_'?'Other':group)+' · ':'')+'Closed tasks';
+ el('portion').textContent=isBd?number(events.length)+' of '+number(scoped.length):number(events.length);
+ const pct=scoped.length?100*events.length/scoped.length:0;
+ el('percent').textContent=isBd&&scoped.length?(pct>99&&pct<100?'<100':pct>0&&pct<1?'<1':Math.round(pct))+'%':'';
+ el('fill').style.width=pct+'%';
+ el('track').hidden=!isBd;
+ el('todayLabel').textContent=isBd?'Closed today':'Commits today';
+ el('todayCount').textContent=number(count(1));
+ el('weekCount').textContent=number(count(7));
+ el('activityLabel').textContent=isBd?'Closures by day':'Commits by day';
+ const bars=Array.from({length:14},(_,i)=>{
+    const d=new Date();d.setDate(d.getDate()+i-13);
+    return {label:shortDate.format(d),n:dated.filter(x=>x.day===today+i-13).length};
+ });
+ const peak=Math.max(1,...bars.map(b=>b.n));
+ el('bars').innerHTML=bars.map(b=>'<div title="'+esc(b.label+' · '+b.n)+'"><span>'+(b.n||'')+'</span><i class="'+(b.n?'':'nil')+'" style="height:'+27*b.n/peak+'px"></i></div>').join('');
+ el('bars').setAttribute('aria-label',bars.map(b=>b.label+' '+b.n).join(', '));
+ el('barRange').textContent=bars[0].label+' – today';
+ const shown=events.filter(x=>(!days||(x.day<=today&&today-x.day<days))&&
+   (!keyword||[x.title,x.id,x.reason,x.worker].join(' ').toLowerCase().includes(keyword)));
+ const pages=Math.ceil(shown.length/pageSize);
+ pageIndex=Math.min(pageIndex,Math.max(0,pages-1));
+ const start=pageIndex*pageSize;
+ const detailsOpen=new Set(Array.from(document.querySelectorAll('#historyRows details[open]')).map(x=>x.dataset.task));
+ const savedScroll=el('historyRows').scrollTop;
+ el('historyRows').innerHTML=shown.slice(start,start+pageSize).map(r=>{
+  const time=Number.isFinite(r.ms)?when.format(r.ms):'Date unavailable';
+  return '<div class="hrow"><time title="'+esc(r.date)+'"><i class="dot '+(isBd?'Closed':'Ready')+'"></i>'+esc(time)+'</time><code title="'+esc(r.id)+'">'+esc(isGit?r.id.slice(0,9):r.id)+'</code><div class="work">'+esc(r.title)+
+   (r.reason?'<details data-task="'+esc(r.id)+'"'+(detailsOpen.has(r.id)?' open':'')+'><summary>'+(isVal?'Commit':'Closure details')+'</summary>'+esc(r.reason)+'</details>':'')+'</div><small class="person" title="'+esc(r.worker)+'">'+esc(r.worker||'')+'</small></div>';
+ }).join('');
+ el('historyRows').scrollTop=savedScroll;
+ el('historyEmpty').hidden=!!shown.length;
+ el('historyEmpty').textContent=!type?(state.job?'Reading project records…':'No task history available. Choose a folder with Beads or a Git repository.'):(days||keyword?'No matching records. Try a different date or search.':isGit?'No commits recorded on this branch.':'No closed tasks in this selection yet.');
+ el('historyFoot').hidden=!type;
+ el('historyInfo').textContent=(shown.length?number(start+1)+'–'+number(Math.min(start+pageSize,shown.length))+' of '+number(shown.length):'0 results')+
+   (isBd?' · Closed includes all closure reasons.':isGit?' · Commit counts are separate from task completion.':' · Local validation does not confirm task closure.')+
+   (missing&&!isVal?' '+number(missing)+' undated.':'');
+ el('paging').hidden=pages<=1;
+ el('pageNumber').textContent=(pageIndex+1)+' / '+pages;
+ el('prev').disabled=pageIndex===0;
+ el('next').disabled=pageIndex>=pages-1;
+}
+function historySync(d){
+ el('historyError').hidden=!d.historyError;
+ el('historyError').textContent=(d.historyStale?'Showing the last successful history. ':'')+d.historyError;
+ if(!d.historyAt&&d.job&&!d.historyError)return;
+ const today=dayOf(Date.now());
+ const key=[d.historyAt,d.historyStale,d.source,!!d.historyError].join('.');
+ if(lastHistory===key&&today===lastDay)return;
+ lastHistory=key;lastDay=today;
+ const groups=[...new Set((d.history||[]).map(x=>groupFor(x.title)))].sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
+ const picker=el('milestone'), old=picker.value;
+ picker.innerHTML='<option value="">All milestones</option>'+groups.map(g=>'<option value="'+esc(g)+'">'+(g==='_'?'Other tasks':esc(g))+'</option>').join('');
+ picker.value=groups.includes(old)?old:'';
+ picker.hidden=!groups.some(g=>g!=='_');
+ renderHistory();
+}
+function changePage(n){pageIndex=Math.max(0,n);renderHistory();el('historyRows').scrollTop=0}
+el('query').oninput=el('milestone').onchange=el('days').onchange=()=>changePage(0);
+el('prev').onclick=()=>changePage(pageIndex-1);
+el('next').onclick=()=>changePage(pageIndex+1);
+
+function showProjects(d){
+ const choices=d.projects||[];
+ const key=JSON.stringify([d.pid,choices]);
+ if(key!==selected){
+  selected=key;
+  el('project').innerHTML=choices.length?choices.map(p=>{
+    const name=choices.some(q=>q.name===p.name&&q.id!==p.id)?p.root:p.name;
+    return '<option value="'+esc(p.id)+'">'+esc(name)+'</option>';
+  }).join(''):'<option value="">Choose project</option>';
+  el('project').value=d.pid||'';
+  el('project').disabled=!choices.length;
+ }
+ el('notice').hidden=!d.notice;
+ el('notice').textContent=d.notice;
+ el('manage').disabled=!d.pid;
+ el('workspace').hidden=!d.pid;
+ el('welcome').hidden=!!d.pid;
+ el('refresh').disabled=!d.pid||!!d.job;
+ el('interval').disabled=!d.pid;
+ document.title=(choices.find(x=>x.id===d.pid)?.name||'Game projects')+' · Development overview';
+}
+function showForm(action){
+ formAction=action;
+ const add=action==='add', forget=action==='forget';
+ el('formTitle').textContent=add?'Add a game project':forget?'Remove project from list?':'Project settings';
+ el('explain').textContent=add?'Select a trusted local game folder. The dashboard runs its existing tools/flow.py commands and reads available Beads or Git records.':forget?'This only removes '+state.root+' from this dashboard. All project files and tasks stay in place.':state.root;
+ el('saveProject').textContent=add?'Add & switch':forget?'Remove from list':'Save settings';
+ el('pathBox').hidden=forget;
+ el('pathLabel').textContent=add?'Project folder':'Beads executable for this project (optional)';
+ el('projectPath').placeholder=add?'D:\\Games\\MyGame':'Auto-detect bd.exe';
+ el('projectPath').value=add?'':state.bd||'';
+ el('projectPath').required=add;
+ el('forget').hidden=action!=='binary';
+ el('formError').hidden=true;
+ if(!el('projectDialog').open)el('projectDialog').showModal();
+}
+async function manageProject(action,payload={}){
+ el('formError').hidden=true;
+ el('saveProject').disabled=el('browse').disabled=true;
+ try{
+  const res=await fetch(action,{method:'POST',cache:'no-store',headers:{'X-Studio':'1','Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!res.ok)throw Error('Reload the dashboard to see available projects.');
+  const result=await res.json();
+  if(result.error)throw Error(result.error);
+  if(action==='browse'){
+    if(result.path&&el('projectDialog').open)el('projectPath').value=result.path;
+  }else if(result.url){window.location.replace(result.url)}
+ }catch(e){
+  if(action==='switch'){el('project').value=state.pid;el('notice').textContent=e.message;el('notice').hidden=false}
+  else{el('formError').textContent=e.message;el('formError').hidden=false}
+ }finally{el('saveProject').disabled=el('browse').disabled=false}
+}
+el('add').onclick=el('firstProject').onclick=()=>showForm('add');
+el('manage').onclick=()=>showForm('binary');
+el('forget').onclick=()=>showForm('forget');
+el('cancelForm').onclick=()=>el('projectDialog').close();
+el('project').onchange=()=>{const id=el('project').value;el('project').value=state.pid;manageProject('switch',{id})};
+el('projectForm').onsubmit=e=>{e.preventDefault();manageProject(formAction,{path:el('projectPath').value})};
+el('browse').onclick=()=>manageProject('browse',{kind:formAction});
+
+function renderImpact(snapshot, hasFlow){
+ const panel=el('impact'), view=el('impactReport'), time=el('impactTime');
+ panel.hidden=!hasFlow;
+ time.textContent=snapshot?.time?'Saved '+stamp(snapshot.time):'';
+ if(!snapshot?.report){
+  view.textContent=snapshot?.error||'No saved impact report. It appears after the workflow analyzes a change.';
+  return;
+ }
+ const report=snapshot.report;
+ const describe=item=>typeof item==='string'?item:JSON.stringify(item);
+ const group=(key,title)=>{
+  const values=Array.isArray(report[key])?report[key]:[];
+  return '<dt>'+title+'</dt><dd>'+(values.length?values.map(item=>esc(describe(item))).join(', '):'—')+'</dd>';
+ };
+ const validations=Array.isArray(report.validation)?report.validation:[];
+ const result=validations.length?'<ul>'+validations.map(item=>{
+  const label=typeof item==='object'&&item!==null
+   ?[(item.id??item.check??item.target??item.name), (item.status??item.result)].filter(Boolean).join(' · ')||describe(item)
+   :describe(item);
+  return '<li>'+esc(label)+'</li>';
+ }).join('')+'</ul>':'<p>No validation results in this report.</p>';
+ view.innerHTML='<dl><dt>Baseline</dt><dd>'+esc(report.baseline??'—')+'</dd>'
+  +group('direct','Changed systems')+group('affected','Affected systems')+group('unmapped','Unmapped paths')
+  +group('checks','Cascading checks')+group('warnings','Warnings')+'</dl>'
+  +'<h3>Validation results</h3>'+result;
+}
+
+function paint(d){
+ state=d;
+ showProjects(d);
+ if(!d.pid){el('signal').className='row';el('sync').textContent='No project';return}
+ el('root').textContent=d.root;el('root').title=d.root;
+ if(lastRaw!==d.raw){lastRaw=d.raw;renderStatus(d.raw)}
+ const hasQueue=d.flow||d.source==='beads';
+ el('metrics').hidden=el('queue').hidden=!hasQueue;
+ el('queueNote').hidden=!d.historyNote;
+ el('queueNote').textContent='Beads queue · Open includes tasks waiting on dependencies or other conditions.';
+ el('closedMetric').textContent=d.source==='beads'?number(d.history.filter(r=>r.status==='closed').length)+(d.historyStale?'*':''):'—';
+ el('closedMetric').title=d.historyStale?'Last successful history read':'All closed Beads issues, across all milestones';
+ el('regen').hidden=!d.flow;
+ el('graphs').hidden=!d.flow&&!d.files.nx.version&&!d.files.beads.version;
+ for(const name of ['nx','beads'])syncGraph(name,d.files[name]);
+ renderImpact(d.impact,d.flow);
+ historySync(d);
+ el('raw').textContent=(d.raw||'')+(d.error?'\n\n'+d.error:'')+(d.graphMessage?'\n\n'+d.graphMessage+'\n'+d.graphLog:'');
+ const signal=el('signal');signal.className='row '+(d.error?'bad':d.job?'wait':'');
+ el('sync').textContent=d.job==='graph'?'Generating graphs…':d.job==='status'?'Refreshing…':d.error?'Status unavailable':d.checked?'Updated '+new Date(d.checked).toLocaleTimeString():'Starting…';
+ el('error').hidden=!d.error&&(!d.graphMessage||d.job==='graph'||(d.graphOK&&d.checked>d.stamp));
+ el('error').className='message '+(d.error||d.graphOK===false?'err':'');
+ el('error').textContent=d.error?((d.checked?'Showing last successful data. ':'')+d.error.slice(-320)+' See Raw output.'):d.graphMessage+(d.graphOK===false?' See Raw output.':'');
+ el('refresh').disabled=el('regen').disabled=!!d.job;
+}
+function schedule(){
+ clearTimeout(timer);
+ if(state.job&&!offline)timer=setTimeout(()=>load('state'),700);
+ else if(state.pid&&+el('interval').value&&!document.hidden)timer=setTimeout(()=>load('status'),+el('interval').value*1000);
+}
+async function load(action){
+ if(reading)return;reading=true;clearTimeout(timer);
+ try{
+ const res=await fetch(action,{method:action==='state'?'GET':'POST',cache:'no-store',headers:{'X-Studio':'1'}});
+ if(res.status===404){window.location.replace('../');return}
+ if(!res.ok)throw Error('HTTP '+res.status);
+ const d=await res.json();offline=false;paint(d);
+ }catch(e){
+ offline=true;el('error').hidden=false;el('error').className='message err';el('error').textContent='Disconnected. Check the dashboard window, then refresh. Previously loaded data may be out of date.';el('sync').textContent='Offline';el('signal').className='row bad';el('refresh').disabled=false;el('regen').disabled=true;
+ }finally{reading=false;schedule()}
+}
+el('refresh').onclick=()=>load('refresh');el('regen').onclick=()=>load('graph');
+el('interval').onchange=schedule;el('details').onclick=()=>el('term').showModal();el('close').onclick=()=>el('term').close();
+document.addEventListener('visibilitychange',()=>{if(state.pid&&!document.hidden&&+el('interval').value)load('status');else schedule()});
+load(window.location.pathname.split('/').filter(Boolean).length>1?'status':'state');
+</script></body></html>

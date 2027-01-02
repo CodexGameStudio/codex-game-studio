@@ -102,57 +102,28 @@ footer .wrap{min-height:94px;justify-content:space-between;gap:20px}footer .wrap
 }
 @media(max-width:420px){
  .wrap{width:90%}.brand{font-size:16px}.bar{gap:6px}.gitlink{font-size:13px;padding:6px 9px}
- .btn{font-size:14px;gap:7px;padding:0 13px}.buttons{gap:9px}.btn svg{width:17px}
+ .btn{font-size:14px;gap:7px;padding:0 13px}.buttons{gap:9px;flex-wrap:wrap}.btn svg{width:17px}
  li{padding-left:44px}
 }
 @media(max-width:355px){.gitlink span{display:none}.buttons{flex-wrap:wrap}.btn{padding-inline:9px}.buttons a svg{display:none}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.btn{transition:none}}
 
-.planner-preview {
-  padding: clamp(20px, 3vw, 34px);
-  background: linear-gradient(150deg, #1a223a, var(--panel) 65%);
-  border: 1px solid #3a445f;
-  border-radius: 16px;
-  box-shadow: 0 20px 50px #06091354;
-}
-.planner-preview h3 {
-  font-size: clamp(24px, 3vw, 31px);
-  letter-spacing: -.05em;
-  line-height: 1.12;
-  margin-bottom: 10px;
-}
-.planner-preview-steps {
-  border-block: 1px solid #3a445f;
-  margin: 18px 0 23px;
-}
-.planner-preview-steps div {
-  padding: 13px 0;
-}
-.planner-preview-steps div + div {
-  border-top: 1px solid var(--line);
-}
-.planner-preview-steps dt {
-  font-weight: 700;
-  color: var(--mint);
-}
-.planner-preview-steps dd, .planner-preview-note {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text);
-}
-.planner-preview .btn {
-  display: inline-flex;
-}
-.planner-preview .btn svg {
-  width: 15px;
-  height: 15px;
-}
-.planner-preview-note {
-  margin-top: 16px;
-  color: var(--muted);
-}
 .start h2 {
   margin-top: 0;
   margin-bottom: 22px;
 }
+.launch-card {
+  padding: clamp(20px, 3vw, 36px);
+  background: linear-gradient(150deg, #1a223a, var(--panel) 65%);
+  border: 1px solid #3a445f;
+  border-radius: 16px;
+}
+.launch-card h3 { font-size: clamp(23px, 3vw, 31px); margin-bottom: 12px; }
+.launch-card pre { margin-block: 17px; background: #0d1121; }
+.launch-card .btn { display: inline-flex; margin-top: 24px; }
+.lead .hero-note { font-size: 13px; color: var(--muted); margin-top: 17px; }
+.phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.phases li { padding-left: 0; margin: 0; padding-top: 46px; }
+.production { padding-block: 70px 90px; }
+@media (max-width: 900px) { .phases { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .phases { grid-template-columns: 1fr; } }
