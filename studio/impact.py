@@ -107,9 +107,17 @@ def read_object(path):
 def nx_graph(root):
     if not (root / "nx.json").is_file():
         return {}, ""
-    nx = root / "node_modules" / "nx" / "bin" / "nx.js"
+    package = root / "node_modules" / "nx"
     node = shutil.which("node")
-    if not nx.is_file() or not node:
+    try:
+        bins = read_object(package / "package.json").get("bin", {})
+        entry = bins.get("nx") if isinstance(bins, dict) else bins
+        if not isinstance(entry, str) or not entry:
+            raise ValueError("Missing published Nx executable")
+        nx = (package / entry).resolve()
+        if not nx.is_relative_to(package.resolve()) or not nx.is_file() or not node:
+            raise ValueError("Node or Nx executable not found")
+    except (OSError, ValueError):
         return {}, "Nx graph unavailable. Install the workspace's pinned dependencies."
     with tempfile.TemporaryDirectory(prefix="studio-nx-") as folder:
         output = Path(folder) / "graph.json"
